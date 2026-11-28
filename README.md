@@ -6,6 +6,8 @@ The Christmas edition adds evergreen, cranberry, cream and gold, pine garland, a
 
 Five matching dice trigger a large in-place Yahtzee callout, a gold burst, staggered dice bounces, and an optional fanfare. On a third-roll Yahtzee, the dice-screen celebration stays visible for six seconds before the scorecard opens; Choose score opens it immediately. Opening a menu, choosing a score, or starting over cancels the pending automatic opening. The scorecard carries the callout too. Confirmed Yahtzee points count up over four seconds; the callout remains until the next roll or game. Effects respect reduced motion and sound settings, and never block play.
 
+Normal rolls reserve space for status messages and held labels, so clearing a message or changing a hint does not move the frame or Christmas lights.
+
 ## Deploy with GitHub Pages
 
 1. Create a GitHub repository, with `main` as the default branch, and upload this project's contents. Include the hidden `.github` directory. A public repository can use GitHub Pages on GitHub Free; private repository Pages availability depends on your plan. The published game will be accessible to anyone with the URL.

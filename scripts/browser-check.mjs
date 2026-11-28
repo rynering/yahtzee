@@ -128,6 +128,49 @@ try{
     }catch(e){await page.screenshot({path:`artifacts/screenshots/failure-${viewport.width}.png`});throw e;}
     finally{await context.close();}
   }
+  // Sample the physical frame throughout actual dice motion, including while scrolled down.
+  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932},{width:1280,height:1000}]){
+    const context=await browser.newContext({viewport,reducedMotion:'no-preference',serviceWorkers:'block'});
+    await context.route('https://fonts.googleapis.com/**',r=>r.abort());
+    await context.addInitScript(()=>{
+      localStorage.setItem('lucky-roll-v1',JSON.stringify({sound:false,records:[]}));
+      let next=0;
+      Object.defineProperty(crypto,'getRandomValues',{value:array=>{array[0]=(next++)%6;return array;}});
+    });
+    const page=await context.newPage();page.setDefaultTimeout(15000);
+    try{
+      await page.goto(origin,{waitUntil:'networkidle'});
+      for(let turnRoll=1;turnRoll<=2;turnRoll++){
+        if(turnRoll===2)await page.locator('[data-die="0"]').click();
+        await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+        await page.locator('#roll').scrollIntoViewIfNeeded();
+        const before=await page.evaluate(()=>{
+          const measure=()=>{
+            const frame=document.querySelector('.anniversary-game').getBoundingClientRect();
+            const lights=document.querySelector('.holiday-lights').getBoundingClientRect();
+            const controls=document.querySelector('.turn-actions').getBoundingClientRect();
+            return {height:frame.height,top:frame.top+scrollY,bottom:frame.bottom+scrollY,lightsTop:lights.top+scrollY,lightsBottom:lights.bottom+scrollY,controlsTop:controls.top+scrollY,scroll:scrollY};
+          };
+          window.__rollFrameSamples=[];window.__watchRollFrame=true;
+          const sample=()=>{
+            if(!window.__watchRollFrame)return;
+            window.__rollFrameSamples.push({...measure(),rolling:document.querySelector('#dice').classList.contains('rolling')});
+            requestAnimationFrame(sample);
+          };
+          window.__measureRollFrame=measure;requestAnimationFrame(sample);return measure();
+        });
+        await page.locator('#roll').click();
+        await page.waitForFunction(n=>document.querySelector('#roll-status-label').textContent===`Roll ${n} of 3`&&!document.querySelector('#choose-score').disabled,turnRoll);
+        const {samples,after}=await page.evaluate(()=>{window.__watchRollFrame=false;return {samples:window.__rollFrameSamples,after:window.__measureRollFrame()};});
+        assert.ok(samples.filter(s=>s.rolling).length>=10,'check the frame during multiple animated frames');
+        const changes=[...samples,after].map(sample=>Object.fromEntries(Object.keys(before).map(key=>[key,Math.abs(sample[key]-before[key])])));
+        assert.ok(changes.every(change=>Object.values(change).every(delta=>delta<=1)),`the border, lights, buttons, and scroll position must stay fixed during roll ${turnRoll} at ${viewport.width}: `+JSON.stringify({before,after,max:Object.fromEntries(Object.keys(before).map(key=>[key,Math.max(...changes.map(c=>c[key]))]))}));
+      }
+      await page.screenshot({path:`artifacts/screenshots/steady-frame-${viewport.width}.png`});
+      console.log(`PASS steady frame ${viewport.width}: first and second rolls, held dice, cleared messages, fixed border and lights, and stable scrolling.`);
+    }catch(e){await page.screenshot({path:`artifacts/screenshots/failure-steady-${viewport.width}.png`});throw e;}
+    finally{await context.close();}
+  }
   // Force a real first/third-roll Yahtzee, rather than only restoring a winning fixture.
   for(const viewport of [{width:320,height:568},{width:390,height:844}]){
     const context=await browser.newContext({viewport,reducedMotion:'no-preference',serviceWorkers:'block'});

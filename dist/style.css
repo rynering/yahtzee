@@ -209,3 +209,13 @@ dialog p,dialog li{color:#63533e}.close-modal{background:#e9dec8;color:#35291f}.
 @keyframes yahtzee-ring{0%{transform:scale(.6);opacity:0}20%{opacity:.85}100%{transform:scale(1.55);opacity:0}}
 @keyframes yahtzee-frame-glow{0%,100%{box-shadow:0 0 0 1px #d5b57550}50%{box-shadow:0 0 0 1px #f5d790,0 0 22px #e3bc6b80}}
 @media(max-width:380px){.yahtzee-callout .yahtzee-title{font-size:34px;letter-spacing:.6px}.yahtzee-subtitle{font-size:11px;letter-spacing:.6px}.scorecard-heading.has-yahtzee h2{font-size:25px;letter-spacing:.5px}}
+
+/* Reserve the same message space before, during, and after a normal roll. */
+.anniversary-game .announcement{min-height:3em;line-height:1.5;margin:8px 0 0}
+.anniversary-game .hold-hint:not(.yahtzee-callout){min-height:1.4em;line-height:1.4}
+.anniversary-game .roll-status>p{min-height:1.5em;line-height:1.5}
+.anniversary-game .held-tag{min-height:14px;line-height:14px}
+
+
+.anniversary-game .tabletop-bottom{margin-top:13px}
+.anniversary-game .save-note{margin-top:12px}

@@ -52,7 +52,7 @@ function render(){
   const needed=categories.filter(c=>game.scores[c.id]===null);
   $('needed-count').textContent=`${needed.length} left`;
   $('needed-list').innerHTML=needed.length===13?'<li>All 13 categories are open.</li>':needed.length?needed.map(c=>`<li data-needed="${c.id}">${c.name}</li>`).join(''):'<li>All categories filled. Nicely played!</li>';
-  $('hold-hint').textContent=done?`Final score: ${t.total} points`:rolling?'Let the dice decide…':!game.rolls?'Roll the dice to get started':game.rolls===3?'Out of rolls? You’re right on time. Choose your score.':`${game.held.filter(Boolean).length} held · Tap any die to keep or release it`;
+  $('hold-hint').textContent=done?`Final score: ${t.total} points`:rolling?'Let the dice decide…':!game.rolls?'Roll the dice to get started':game.rolls===3?'No rolls left — choose your score':`${game.held.filter(Boolean).length} held · Tap dice to hold or release`;
   $('roll-label').textContent=done?'Play again':rolling?'Rolling…':game.rolls===3?'Rolls used':game.rolls?'Roll again':'Roll dice';$('roll').disabled=rolling||scoring||(!done&&(game.rolls>=3||(game.rolls>0&&game.held.every(Boolean))));
   $('choose-score').disabled=rolling||scoring||(!game.rolls&&!done);
   $('choose-score').textContent=done?'View scores':'Choose score';
