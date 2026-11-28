@@ -148,6 +148,7 @@ function confirmScore(){
 function renderInlineCelebration(){
   const banner=$('score-celebration');
   banner.hidden=!inlineCelebration;
+  document.querySelector('.anniversary-game').classList.toggle('has-bonus',!!inlineCelebration);
   document.querySelector('.roll-status').classList.toggle('has-award',!!inlineCelebration);
   document.querySelector('.stats').classList.toggle('score-counting',!!inlineCelebration&&!inlineCelebration.done);
   renderYahtzeeMoment();
@@ -275,4 +276,5 @@ render();persist();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>{if(reg.active)return;const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='activated'&&storageOK)$('save-note').innerHTML='✓ Saved on this device · Ready for offline play · <button class="install-link" id="install-note">Add to home screen</button>';});}).catch(()=>{}));}
 $('save-note').addEventListener('click',e=>{if(e.target.closest('#install-note'))installHelp();});
 if(storageOK)$('save-note').innerHTML='✓ Saved on this device · <button class="install-link" id="install-note">Add to home screen</button>';
+
 

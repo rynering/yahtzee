@@ -57,6 +57,9 @@ try{
       assert.ok(tabletop.scoreTop>=tabletop.screenTop&&tabletop.diceBottom<=tabletop.screenBottom&&tabletop.controlsTop>=tabletop.screenBottom,'scores and dice must fit inside the table frame, with controls below');
       assert.ok(tabletop.die>=42&&!tabletop.overflow,'leather surround must preserve readable dice and fit the screen');
       await checkDiceAppearance(page,'.die');
+      assert.ok(await page.locator('.holiday-bulb').count()>=16,'Christmas lights should surround the frame');
+      assert.equal(await page.locator('.holiday-lights').evaluate(e=>getComputedStyle(e).pointerEvents),'none','decorations must not intercept controls');
+      assert.equal(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length),0,'normal play should keep the Christmas lights still');
       await page.screenshot({path:`artifacts/screenshots/roll-reminder-${viewport.width}.png`});
       await page.locator('[data-die="0"]').click();
       assert.equal(await page.locator('[data-die="0"]').getAttribute('aria-pressed'),'true');
@@ -144,6 +147,7 @@ try{
       assert.equal(await page.locator('.yahtzee-title').innerText(),'YAHTZEE!');
       assert.ok(await page.locator('.yahtzee-title').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=34),'a rolled Yahtzee needs a large callout');
       assert.ok(await page.locator('.is-yahtzee .dice .die-wrap').first().evaluate(e=>e.getAnimations().length>0),'winning dice must animate');
+      assert.ok(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length>0),'a rolled Yahtzee must trigger the Christmas lights');
       assert.equal(await page.locator('#current-score').innerText(),'0','celebrating a roll must not award points before confirmation');
       assert.equal(await page.evaluate(()=>window.__audioNotes),0,'a muted winning roll must stay silent');
       assert.equal(await page.locator('dialog[open]').count(),0);
@@ -190,6 +194,7 @@ try{
       await page.getByRole('button',{name:'New game',exact:true}).click();
       await page.getByRole('button',{name:'Start new game',exact:true}).click();
       assert.equal(await page.locator('.is-yahtzee').count(),0,'starting over must clear the win effects');
+      assert.equal(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length),0,'starting over must stop the holiday lights');
       console.log(`PASS Yahtzee moment ${viewport.width}: immediate large callout, animated dice, muted fanfare, persistent text, third-roll celebration delay, manual skip, and clean restart.`);
     }catch(e){await page.screenshot({path:`artifacts/screenshots/failure-moment-${viewport.width}.png`});throw e;}
     finally{await context.close();}
@@ -252,6 +257,9 @@ try{
       await page.waitForSelector('#score-celebration',{state:'visible'});
       assert.equal(await page.locator('dialog[open]').count(),0,'an award must not open a modal or obscure the game');
       assert.equal(await page.locator('#bonus-dialog').count(),0);
+      assert.ok(await page.locator('.christmas-game').evaluate(e=>e.classList.contains('has-bonus')),'every bonus must light the frame');
+      const lightAnimations=await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length);
+      assert.ok(spec.motion==='reduce'?lightAnimations===0:lightAnimations>0,'bonus lights must animate with sound off and stay steady for reduced motion');
       const isYahtzeeAward=spec.name!=='upper';
       assert.equal(await page.locator('.is-yahtzee').count(),isYahtzeeAward?1:0,'only Yahtzee awards get the big dice celebration');
       if(isYahtzeeAward)assert.ok(await page.locator('.yahtzee-title').isVisible());
@@ -340,8 +348,10 @@ try{
 
 async function checkContrast(page,pairs){
   const readings=await page.evaluate(pairs=>{
-    const luminance=color=>{
-      const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const luminance=(color,backdrop='rgb(255, 255, 255)')=>{
+      const channels=color.match(/[\d.]+/g).map(Number),base=backdrop.match(/[\d.]+/g).slice(0,3).map(Number);
+      const alpha=channels.length>3?channels[3]:1;
+      const rgb=channels.slice(0,3).map((v,i)=>(v*alpha+base[i]*(1-alpha))/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
       return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
     };
     return pairs.map(([text,surface,property='color'])=>{
@@ -351,7 +361,7 @@ async function checkContrast(page,pairs){
       const stops=style.backgroundImage.match(/rgba?\([^)]+\)/g);
       const a=luminance(foreground);
       const ratios=(stops||[style.backgroundColor]).map(background=>{
-        const b=luminance(background);
+        const b=luminance(background,style.backgroundColor);
         return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
       });
       return {text,ratio:Math.min(...ratios)};
@@ -371,3 +381,4 @@ async function checkDiceAppearance(page,selector){
   assert.equal(appearance.pip,'rgb(255, 255, 255)','dice must have white pips');
   assert.equal(appearance.round,'50%','dice pips must be round');
 }
+

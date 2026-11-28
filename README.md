@@ -2,7 +2,7 @@
 
 A calm, accessible, single-player Yahtzee PWA. Five animated dice, classic scoring (including Joker rules), optional synthesized sound, a saved game, and the ten best completed scores. No account, database, or build step is needed. Upper bonuses and Yahtzees animate directly in the roll-status area, with no celebration popup or Continue button. The points remain visible until the next roll; starting a roll or new game safely settles the total.
 
-The visual theme draws on a classic physical set: a stitched brown leather surround, a dark forest-green velvet-style rolling pad, glossy red dice with white pips, and cream scorecards. Textures and icons are drawn locally with CSS and SVG.
+The Christmas edition adds evergreen, cranberry, cream and gold, pine garland, a ribbon, and Christmas lights around the frame. The lights chase for Yahtzees and upper/extra bonuses, with a steady glow for reduced motion; decorations never capture pointer events. The classic leather theme remains in the base stylesheet. Holiday styles live in `dist/christmas.css`, and the garland and app icon are local SVG assets.
 
 Five matching dice trigger a large in-place Yahtzee callout, a gold burst, staggered dice bounces, and an optional fanfare. On a third-roll Yahtzee, the dice-screen celebration stays visible for six seconds before the scorecard opens; Choose score opens it immediately. Opening a menu, choosing a score, or starting over cancels the pending automatic opening. The scorecard carries the callout too. Confirmed Yahtzee points count up over four seconds; the callout remains until the next roll or game. Effects respect reduced motion and sound settings, and never block play.
 
@@ -38,4 +38,5 @@ Edit files in `dist`, bump the cache version in `dist/sw.js`, and update the mat
 13 categories, up to three rolls per turn, a 35-point upper bonus at 63, and 100 points for each additional Yahtzee when the Yahtzee box contains 50. Five matching dice after the Yahtzee box has been filled invoke the Joker placement rule. Full house is exactly a pair plus a triple except under Joker rules.
 
 The game uses browser Web Audio, localStorage, a web app manifest, and a service worker. Visual fonts fall back to local system fonts offline. No external scripts, trackers, or paid services are required. This is an independent fan project; Yahtzee is a trademark of its respective owner.
+
 

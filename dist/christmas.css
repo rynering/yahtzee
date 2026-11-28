@@ -1,0 +1,49 @@
+/* Christmas edition: quiet decorations during play, chasing lights for Yahtzees and bonuses. */
+:root{--paper:#fff8e9;--ink:#233c2e;--green:#164730;--line:#dfd5b9;--gold:#c3a366}
+body{background-color:#0d241b;background-image:radial-gradient(circle at 22px 28px,#fff3d722 0 1px,transparent 1.5px),radial-gradient(circle at 120px 95px,#fff3d71c 0 1.5px,transparent 2px),radial-gradient(circle at 172px 145px,#e6c47722 0 1px,transparent 1.7px);background-size:190px 180px;color:#fff3db}
+.site-header,footer{border-color:#7e875050}.nav-divider{background:#7e875050}
+.brand-icon{position:relative;background:#aa243b;box-shadow:0 2px 0 #681b29}
+.brand-icon:before{content:'';position:absolute;left:5px;top:-14px;width:0;height:0;border-left:11px solid transparent;border-right:9px solid transparent;border-bottom:18px solid #c33348;transform:rotate(-15deg);filter:drop-shadow(0 -1px 0 #fff3df)}
+.brand-icon:after{content:'';position:absolute;top:-3px;left:0;width:29px;height:6px;background:#fff7e8;border-radius:4px;box-shadow:10px -13px 0 -1px #fff7e8}
+.intro h1{font-size:34px;color:#fff3db}.intro p,.intro .eyebrow{color:#ddd5b6}
+.christmas-game{background:#163d2b;background-image:linear-gradient(135deg,#244c35,#123123);background-size:100% 100%;border-color:#b59b5e;border-radius:18px;box-shadow:inset 1px 1px 0 #86a06c88,inset -2px -3px 0 #092719,0 7px 0 #061d13,0 20px 35px #00000040}
+.christmas-game:before{border-color:#d6b97e66;border-radius:12px}
+.holiday-garland{height:26px;margin:-3px -5px 6px;background:url('./holiday-garland.svg') center/100% 100% no-repeat;pointer-events:none}
+.edition-label{color:#f2d492;letter-spacing:1.2px;padding-top:0;padding-bottom:12px;text-shadow:0 1px 1px #082316}.edition-label>span:last-child{font-size:8px;letter-spacing:1px}
+.holiday-lights{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit}
+.holiday-bulb{position:absolute;width:9px;height:12px;border:1px solid #fff1cd70;border-radius:45% 45% 50% 50%;background:var(--bulb-color);box-shadow:0 0 4px color-mix(in srgb,var(--bulb-color) 40%,transparent);opacity:.7;pointer-events:none}
+.holiday-bulb:before{content:'';position:absolute;left:2px;top:-3px;width:3px;height:3px;background:#b8a36c;border-radius:1px}
+.christmas-game:is(.is-yahtzee,.has-bonus) .holiday-bulb{opacity:1;box-shadow:0 0 12px var(--bulb-color);animation:christmas-light-chase 1.3s ease-in-out 4 both;animation-delay:var(--light-delay)}
+@keyframes christmas-light-chase{0%,100%{filter:brightness(.82);box-shadow:0 0 4px var(--bulb-color);transform:scale(.95)}50%{filter:brightness(1.25);box-shadow:0 0 8px var(--bulb-color),0 0 20px var(--bulb-color);transform:scale(1.2)}}
+.tabletop-frame{border-color:#b49558;box-shadow:0 1px 0 #e6c98c66;background:#fff7e8}
+.stats{background:#fff5df;color:#243e2e;box-shadow:inset 0 -1px 0 #dccca4}.stats>div{border-color:#d9cca9}
+.stat-label,.stats small{color:#596046}.scorecard-link{color:#1f5039}.stats .gold{color:#806126}
+.tray{background:radial-gradient(ellipse at 50% 35%,#20593f 0,#124630 62%,#0d3524 100%)}
+.tray-top{color:#edf1d8;border-bottom-color:#c3cda340}.tray-top i{background:#e6c98c}
+.needed-heading h2{color:#fff1cb}.needed-heading>span{color:#f1d492}.needed-list{color:#f5f4e4}
+.hold-hint,.roll-status p{color:#e7edda}.roll-status{background:#103a29;border-color:#92ae7d99}
+.roll-status strong{color:#fff2d6}.roll-progress i.current{background:#e6c98c;border-color:#e6c98c;color:#233c2b}
+.turn-actions .roll-button{background:#a3213a;color:#fff6ed;border-color:#e17683;box-shadow:inset 0 1px 0 #f29c9f55,0 4px 0 #65192a,0 6px 0 #071f15}
+.turn-actions .roll-button:hover{background:#ba3048}.turn-actions .roll-button:active{box-shadow:0 1px 0 #65192a,0 3px 0 #071f15}
+.choose-score-button{background:#f9ebce;color:#3d3323;border-color:#fff4dc;box-shadow:0 4px 0 #b39a67,0 6px 0 #071f15}.choose-score-button:hover:not(:disabled){background:#fff5de}
+.new-game-control{background:#194a32;color:#fff2d6;border-color:#cdb074;box-shadow:0 3px 0 #071f15}.new-game-control:hover{background:#2b5b3e;border-color:#f0d799}.new-game-control:active{background:#113723}
+.tabletop-bottom{color:#ead39f}.holiday-star{color:#f6d991;text-shadow:0 0 10px #edc96a55}.save-note,.announcement{color:#eee1c1}
+footer,.footer-brand,.footer-die{color:#dfd4b7}.resume-banner{background:#fff5df;border-color:#c9b374;color:#253d2e}
+dialog,.scorecard,.score-footer{background:#fff8e9;color:#253d2e}.score-dialog{border-color:#bc9c5b;box-shadow:0 0 0 5px #173e2a,0 25px 80px #00000070}
+.score-dialog .scorecard-heading{border-color:#e1d2b0}.score-dialog .scorecard-heading h2{color:#263e2f}.score-dialog .scorecard-heading p{color:#586047}
+.score-roll-summary{background:radial-gradient(ellipse at 50% 40%,#20593f,#103c28);border-color:#b49c61}
+.score-filters{background:#f3e8cf;border-color:#d9caa3}.score-filters button{background:#fffaf0;color:#35422d;border-color:#a9aa82}
+.score-filters button[aria-pressed=true]{background:#174930;border-color:#174930;color:#fff5dc;box-shadow:inset 0 -3px 0 #e3bf7b}
+.score-dialog .score-row{background:#fffaf0}.score-dialog .state-used{background:#e2e0d6;border-color:#b6b6a2;border-left-color:#989e83}
+.score-dialog .state-used .row-title,.score-dialog .state-used .score-value,.score-dialog .state-used .category-status,.score-dialog .state-used .points-label{color:#515844}
+.score-dialog .score-row.selected{background:#e1edda;border-color:#164730;box-shadow:0 0 0 2px #164730}
+.score-dialog .scorecard-total{background:#f2e6c9}.score-dialog .scorecard-total>span:first-child,.score-dialog #filled-count,.score-dialog .score-action p{color:#34422c}
+.score-action button,.primary-button{background:#174930;border-color:#174930;color:#fff5dc}.score-action button:hover,.primary-button:hover{background:#2b5c3d}
+.score-dialog .score-back-button{background:#fffaf0;color:#34422c;border-color:#a9aa82}.score-dialog .score-back-button:hover{background:#f3e8cf}
+.scorecard-heading.has-yahtzee{background:#17432f}.scorecard-heading.has-yahtzee h2{color:#ffe3a0}
+/* Snowflakes and stars join the existing celebration; normal play stays still. */
+.confetti:nth-child(3n){background:#fff7e8!important;width:13px;height:13px;clip-path:polygon(45% 0,55% 0,55% 35%,80% 10%,88% 18%,64% 43%,100% 43%,100% 55%,65% 55%,88% 80%,80% 88%,55% 63%,55% 100%,45% 100%,45% 64%,20% 88%,12% 80%,37% 55%,0 55%,0 43%,36% 43%,12% 18%,20% 10%,45% 35%)}
+.confetti:nth-child(3n+1){background:#f4d38a!important;width:12px;height:12px;clip-path:polygon(50% 0,61% 35%,100% 38%,69% 60%,79% 100%,50% 76%,21% 100%,31% 60%,0 38%,39% 35%)}
+@media(max-width:740px){.intro h1{font-size:27px}.holiday-garland{height:24px;margin-bottom:6px}.edition-label{font-size:9px;letter-spacing:.8px}.edition-label>span:last-child{font-size:7px}.holiday-bulb{width:8px;height:10px}}
+@media(max-width:380px){.intro h1{font-size:24px}.holiday-garland{height:22px}.edition-label{font-size:8px;letter-spacing:.6px}.edition-label>span:last-child{font-size:7px;letter-spacing:.5px}}
+@media(prefers-reduced-motion:reduce){.christmas-game:is(.is-yahtzee,.has-bonus) .holiday-bulb{animation:none!important;filter:none;transform:none;box-shadow:0 0 10px var(--bulb-color)}}
