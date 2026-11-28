@@ -215,6 +215,7 @@ dialog p,dialog li{color:#63533e}.close-modal{background:#e9dec8;color:#35291f}.
 .anniversary-game .hold-hint:not(.yahtzee-callout){min-height:1.4em;line-height:1.4}
 .anniversary-game .roll-status>p{min-height:1.5em;line-height:1.5}
 .anniversary-game .held-tag{min-height:14px;line-height:14px}
+.anniversary-game .die{min-height:0}
 
 
 .anniversary-game .tabletop-bottom{margin-top:13px}
