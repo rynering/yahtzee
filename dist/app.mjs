@@ -8,6 +8,8 @@ let game=freshGame(),sound=saved.sound!==false,records=Array.isArray(saved.recor
 let scoreFilter='remaining';
 let selected=null,rolling=false,scoring=false,audioContext,installPrompt=null,finishInlineCelebration=null,inlineCelebration=null,yahtzeeMoment=null;
 const yahtzeeVoices=new Set();
+let holidayShow=null,holidayShowTimer=null;
+const diceFestivalMarkup='<span class="dice-festival" aria-hidden="true"><i class="marquee-bulb" style="left:7%;top:0;--bulb-color:#ffe1a0;--light-delay:0ms"></i><i class="marquee-bulb" style="left:21%;top:0;--bulb-color:#ff7385;--light-delay:65ms"></i><i class="marquee-bulb" style="left:35%;top:0;--bulb-color:#fff9e7;--light-delay:130ms"></i><i class="marquee-bulb" style="left:50%;top:0;--bulb-color:#9fe4b2;--light-delay:195ms"></i><i class="marquee-bulb" style="left:65%;top:0;--bulb-color:#ffe1a0;--light-delay:260ms"></i><i class="marquee-bulb" style="left:79%;top:0;--bulb-color:#ff7385;--light-delay:325ms"></i><i class="marquee-bulb" style="left:93%;top:0;--bulb-color:#fff9e7;--light-delay:390ms"></i><i class="marquee-bulb" style="left:100%;top:25%;--bulb-color:#9fe4b2;--light-delay:455ms"></i><i class="marquee-bulb" style="left:100%;top:50%;--bulb-color:#ffe1a0;--light-delay:520ms"></i><i class="marquee-bulb" style="left:100%;top:75%;--bulb-color:#ff7385;--light-delay:585ms"></i><i class="marquee-bulb" style="left:93%;top:100%;--bulb-color:#fff9e7;--light-delay:650ms"></i><i class="marquee-bulb" style="left:79%;top:100%;--bulb-color:#9fe4b2;--light-delay:715ms"></i><i class="marquee-bulb" style="left:65%;top:100%;--bulb-color:#ffe1a0;--light-delay:780ms"></i><i class="marquee-bulb" style="left:50%;top:100%;--bulb-color:#ff7385;--light-delay:845ms"></i><i class="marquee-bulb" style="left:35%;top:100%;--bulb-color:#fff9e7;--light-delay:910ms"></i><i class="marquee-bulb" style="left:21%;top:100%;--bulb-color:#9fe4b2;--light-delay:975ms"></i><i class="marquee-bulb" style="left:7%;top:100%;--bulb-color:#ffe1a0;--light-delay:1040ms"></i><i class="marquee-bulb" style="left:0;top:75%;--bulb-color:#ff7385;--light-delay:1105ms"></i><i class="marquee-bulb" style="left:0;top:50%;--bulb-color:#fff9e7;--light-delay:1170ms"></i><i class="marquee-bulb" style="left:0;top:25%;--bulb-color:#9fe4b2;--light-delay:1235ms"></i></span>';
 let pendingScorecard=null;
 function cancelPendingScorecard(){clearTimeout(pendingScorecard);pendingScorecard=null;}
 const completed=()=>categories.every(c=>game.scores[c.id]!==null);
@@ -17,7 +19,7 @@ function dieMarkup(value){return Array.from({length:9},(_,i)=>`<span class="pip 
 function renderDice(){
   const focus=document.activeElement?.dataset?.die,unrolled=game.rolls===0&&!rolling&&!completed()&&!inlineCelebration;
   const shownDice=inlineCelebration?.dice||game.dice;
-  $('dice').innerHTML=shownDice.map((value,i)=>`<div class="die-wrap ${game.held[i]?'is-held':''}" style="--roll-delay:${i*35}ms;--rest-angle:${[-4,3,0,-3,4][i]}deg"><button class="die ${unrolled?'unrolled':''}" data-die="${i}" aria-label="${unrolled?`Die ${i+1}: not rolled yet`:`Die ${i+1}: ${value}. ${game.held[i]?'Held. Tap to release.':'Tap to hold.'}`}" aria-pressed="${game.held[i]}" ${!game.rolls||rolling||scoring||completed()?'disabled':''}>${unrolled?'<span class="unrolled-mark" aria-hidden="true">?</span>':dieMarkup(value)}</button><span class="held-tag">${game.held[i]?'HELD':''}</span></div>`).join('');
+  $('dice').innerHTML=shownDice.map((value,i)=>`<div class="die-wrap ${game.held[i]?'is-held':''}" style="--roll-delay:${i*35}ms;--rest-angle:${[-4,3,0,-3,4][i]}deg"><button class="die ${unrolled?'unrolled':''}" data-die="${i}" aria-label="${unrolled?`Die ${i+1}: not rolled yet`:`Die ${i+1}: ${value}. ${game.held[i]?'Held. Tap to release.':'Tap to hold.'}`}" aria-pressed="${game.held[i]}" ${!game.rolls||rolling||scoring||completed()?'disabled':''}>${unrolled?'<span class="unrolled-mark" aria-hidden="true">?</span>':dieMarkup(value)}</button><span class="held-tag">${game.held[i]?'HELD':''}</span></div>`).join('')+diceFestivalMarkup;
   if(focus!==undefined)$('dice').querySelector(`[data-die="${focus}"]`)?.focus({preventScroll:true});
 }
 function renderRows(){
@@ -107,7 +109,7 @@ async function roll(){
 }
 function openScorecard(){
   if(rolling||scoring)return;
-  cancelPendingScorecard();
+  clearHolidayShow();cancelPendingScorecard();
   finishInlineCelebration?.(false);
   selected=null;scoreFilter=completed()?'used':'remaining';render();
   if(!$('score-dialog').open)$('score-dialog').showModal();
@@ -117,7 +119,7 @@ function closeScorecard(){
   if($('score-dialog').open)$('score-dialog').close();
   document.body.classList.remove('score-open');
 }
-function showModal(html){cancelPendingScorecard();$('modal-content').innerHTML=html;if(!$('modal').open)$('modal').showModal();}
+function showModal(html){clearHolidayShow();cancelPendingScorecard();$('modal-content').innerHTML=html;if(!$('modal').open)$('modal').showModal();}
 function rules(){showModal(`<div class="eyebrow">THE CLASSIC RULES</div><h2>A little refresher.</h2><ol><li><strong>Roll up to three times.</strong> Tap dice to hold or release them between rolls. You can score after any roll.</li><li><strong>Choose one category.</strong> Preview the points on your scorecard, then confirm. Each category can be used once, even if you take a zero.</li><li><strong>Play all 13 rounds.</strong> Your goal is the highest total. There’s no timer, so take your time.</li></ol><h3>How the scoring works</h3><p>Ones through Sixes: add only the matching dice. Reach 63 in the upper section to earn a 35-point bonus.</p><p>Three or Four of a kind: add all five dice if you have at least three or four matching dice. Full house: exactly three of one number and two of another for 25. Small straight: four consecutive numbers for 30. Large straight: five consecutive numbers for 40. Yahtzee: five matching dice for 50. Chance: add all five dice.</p><h3>Extra Yahtzees & the Joker rule</h3><p>Once your Yahtzee box is filled, another five of a kind must go in its matching upper box if that box is empty. Otherwise, use an open lower box: full house and straights receive their fixed scores. If all lower boxes are filled, take zero in an open upper box. Each extra Yahtzee adds 100 bonus points only if your Yahtzee box contains 50.</p><h3>Keep it close</h3><p>Your game, sound setting, and ten best completed scores are saved in this browser. They don’t sync between devices. Clearing this site’s data removes them.</p><button class="secondary-button" id="install-help">Add to your home screen ↗</button><div class="dialog-actions"><button class="primary-button" data-close>Let’s roll</button></div>`);}
 function history(){showModal(`<div class="eyebrow">A LITTLE FRIENDLY COMPETITION</div><h2>Your personal bests.</h2>${records.length?`<ol class="record-list">${records.map((r,i)=>`<li><span>${i===0?'♜':'#'+(i+1)} &nbsp; ${new Date(r.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><strong>${r.score}</strong></li>`).join('')}</ol>`:'<p>A clean slate, full of possibility. Finish your first game to put a score on the board.</p>'}<p>Saved on this device · Completed games only</p><div class="dialog-actions"><button class="primary-button" data-close>Back to the game</button></div>`);}
 function reset(){clearYahtzeeMoment();finishInlineCelebration?.(true);closeScorecard();resumableGame=null;game=freshGame();selected=null;persist();render();$('announcement').textContent='A new game is ready. Click Roll to take your first roll.';$('modal').close();}
@@ -138,7 +140,7 @@ function confirmScore(){
   if(award)playInlineCelebration(award);
   else{tone(523,.12);tone(659,.16,.09);}
   if(result.finished){
-    celebrate();
+    if(!award)celebrate();
     $('announcement').textContent=`${final>previousBest?'New personal best! ':''}Game complete. ${final} points, saved on this device.`;
   }else{
     $('announcement').textContent=award?`${award.title} ${award.award} points earned. Total ${final}. Ready for the next round.`:`${name}: ${result.points} points. Ready for the next round.`;
@@ -188,6 +190,7 @@ function playInlineCelebration(plan){
   if(yahtzeePoints){startYahtzeeMoment(yahtzeePoints);yahtzeeFanfare();}
   render();
   if(yahtzeePoints)$('score-celebration').scrollIntoView({block:'nearest',behavior:'instant'});
+  celebrate();
   const complete=()=>{
     total(plan.to);state.done=true;state.label=label;state.points=plan.award;renderInlineCelebration();
     [523,659,784,1047].forEach((frequency,i)=>tone(frequency,.2,i*.09,'sine',.045));
@@ -224,7 +227,7 @@ function stopYahtzeeFanfare(){
   yahtzeeVoices.clear();
 }
 function clearYahtzeeMoment(){
-  cancelPendingScorecard();
+  clearHolidayShow();cancelPendingScorecard();
   yahtzeeMoment=null;stopYahtzeeFanfare();
   document.querySelector('.anniversary-game').classList.remove('is-yahtzee');
   document.querySelector('.scorecard-heading').classList.remove('has-yahtzee');
@@ -248,7 +251,7 @@ function renderYahtzeeMoment(){
   if(!active)return;
   const caption=yahtzeeMoment.points?`FIVE OF A KIND · +${yahtzeeMoment.points} POINTS`:'FIVE OF A KIND';
   if(hint.querySelector('.yahtzee-subtitle')?.textContent!==caption){
-    hint.innerHTML=`<strong class="yahtzee-title">YAHTZEE!</strong><span class="yahtzee-subtitle">${caption}</span>`;
+    hint.innerHTML=`<span class="holiday-win-scene" aria-hidden="true"></span><strong class="yahtzee-title">YAHTZEE!</strong><span class="yahtzee-subtitle">${caption}</span>`;
   }
   if(scoringRoll){$('score-dialog-title').textContent='YAHTZEE!';$('score-dialog-hint').textContent='Five matching dice! Choose your score.';}
 }
@@ -259,7 +262,29 @@ function yahtzeeFanfare(){
   });
 }
 
-function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.createElement('div');layer.className='celebrate';layer.setAttribute('aria-hidden','true');for(let i=0;i<45;i++){const piece=document.createElement('i');piece.className='confetti';piece.style.cssText=`left:${Math.random()*100}%;background:${['#bd9655','#b52630','#f5ecda','#245741'][i%4]};animation-delay:${Math.random()*.7}s;animation-duration:${1.7+Math.random()}s;`;layer.append(piece);}document.body.append(layer);setTimeout(()=>layer.remove(),3600);}
+function clearHolidayShow(){
+  clearTimeout(holidayShowTimer);holidayShowTimer=null;
+  holidayShow?.remove();holidayShow=null;
+}
+function celebrate(){
+  clearHolidayShow();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const layer=document.createElement('div');layer.className='holiday-show';layer.setAttribute('aria-hidden','true');
+  for(let i=0;i<28;i++){
+    const angle=i/14*Math.PI*2,radius=28+(i%5)*4;
+    const star=document.createElement('i');star.className='holiday-spark';
+    star.style.cssText=`--burst-x:${Math.cos(angle)*radius}vw;--burst-y:${Math.sin(angle)*radius}vh;--spark-delay:${i<14?0:1.6}s;--spark-color:${i%2?'#fff6db':'#f4ce77'};`;
+    layer.append(star);
+  }
+  for(let i=0;i<36;i++){
+    const flake=document.createElement('span');flake.className='holiday-flurry';flake.textContent=i%3===0?'✦':'❄';
+    flake.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*14}px;--flake-delay:${Math.random()*1.2}s;--flake-time:${4.5+Math.random()*2}s;--flake-drift:${Math.random()*100-50}px;`;
+    layer.append(flake);
+  }
+  document.body.append(layer);holidayShow=layer;
+  holidayShowTimer=setTimeout(()=>{if(holidayShow===layer)clearHolidayShow();},8000);
+}
+
 function installHelp(){showModal(`<div class="eyebrow">YOUR FAVORITE GAME. ONE TAP AWAY.</div><h2>Make yourself at home.</h2><p>Open this game’s link on the phone or tablet where you want to play.</p><h3>iPhone or iPad</h3><p>Open in <strong>Safari</strong>, tap <strong>Share</strong> (the square with an arrow), choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>. You may need to tap “More” to find it.</p><h3>Android</h3><p>Open in <strong>Chrome</strong>, tap the <strong>⋮ menu</strong>, then <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p><h3>On a computer</h3><p>Chrome and Edge offer an install button in the address bar when installation is available.</p><p>After the first complete online visit, the game works offline. Play in the installed app to keep all its scores together.</p>${installPrompt?'<button class="primary-button" id="install-now">Install Lucky Roll</button>':''}<div class="dialog-actions"><button class="secondary-button" data-close>Got it</button></div>`);}
 $('roll').addEventListener('click',roll);$('new-game').addEventListener('click',requestReset);$('rules').addEventListener('click',rules);$('history').addEventListener('click',history);$('sound').addEventListener('click',()=>{finishInlineCelebration?.(false);sound=!sound;if(!sound)stopYahtzeeFanfare();persist();render();tone(660,.08);});
 $('choose-score').addEventListener('click',openScorecard);

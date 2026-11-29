@@ -59,7 +59,7 @@ try{
       await checkDiceAppearance(page,'.die');
       assert.ok(await page.locator('.holiday-bulb').count()>=16,'Christmas lights should surround the frame');
       assert.equal(await page.locator('.holiday-lights').evaluate(e=>getComputedStyle(e).pointerEvents),'none','decorations must not intercept controls');
-      assert.equal(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length),0,'normal play should keep the Christmas lights still');
+      assert.equal(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length),0,'reduced motion must keep the ambient Christmas lights still');
       await page.screenshot({path:`artifacts/screenshots/roll-reminder-${viewport.width}.png`});
       await page.locator('[data-die="0"]').click();
       assert.equal(await page.locator('[data-die="0"]').getAttribute('aria-pressed'),'true');
@@ -188,9 +188,14 @@ try{
       await page.getByRole('button',{name:'Roll dice',exact:true}).click();
       await page.waitForSelector('.yahtzee-title');
       assert.equal(await page.locator('.yahtzee-title').innerText(),'YAHTZEE!');
-      assert.ok(await page.locator('.yahtzee-title').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=34),'a rolled Yahtzee needs a large callout');
+      assert.ok(await page.locator('.yahtzee-title').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=40),'a rolled Yahtzee needs a large callout');
       assert.ok(await page.locator('.is-yahtzee .dice .die-wrap').first().evaluate(e=>e.getAnimations().length>0),'winning dice must animate');
       assert.ok(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length>0),'a rolled Yahtzee must trigger the Christmas lights');
+      assert.ok(await page.locator('.dice-festival').isVisible(),'the big Christmas lights must appear directly around the winning dice');
+      assert.ok(await page.locator('.marquee-bulb').count()>=16);
+      assert.ok(await page.locator('.holiday-win-scene').isVisible(),'Santa should accompany the winning title');
+      assert.ok(await page.locator('.holiday-spark').count()>=20&&await page.locator('.holiday-flurry').count()>=30,'a win must trigger the large starburst and snow shower');
+      assert.equal(await page.locator('.holiday-show').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
       assert.equal(await page.locator('#current-score').innerText(),'0','celebrating a roll must not award points before confirmation');
       assert.equal(await page.evaluate(()=>window.__audioNotes),0,'a muted winning roll must stay silent');
       assert.equal(await page.locator('dialog[open]').count(),0);
@@ -202,6 +207,7 @@ try{
       }
       await page.getByRole('button',{name:'Choose score',exact:true}).click();
       assert.equal(await page.locator('#score-dialog-title').innerText(),'YAHTZEE!');
+      assert.equal(await page.locator('.holiday-show').count(),0,'scoring must clear particles from in front of the scorecard');
       assert.equal(await page.locator('.score-die-number').count(),5);
       assert.ok(await page.locator('#score-dice').evaluate(e=>e.getBoundingClientRect().bottom<innerHeight),'the winning dice must remain visible in the scorecard');
       await page.screenshot({path:`artifacts/screenshots/yahtzee-scorecard-${viewport.width}.png`});
@@ -237,7 +243,9 @@ try{
       await page.getByRole('button',{name:'New game',exact:true}).click();
       await page.getByRole('button',{name:'Start new game',exact:true}).click();
       assert.equal(await page.locator('.is-yahtzee').count(),0,'starting over must clear the win effects');
-      assert.equal(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length),0,'starting over must stop the holiday lights');
+      assert.ok(await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().every(a=>a.animationName==='holiday-idle-glow')),'starting over must return the lights to their gentle idle animation');
+      assert.equal(await page.locator('.holiday-show').count(),0,'starting over must clear the holiday shower');
+      assert.equal(await page.locator('.dice-festival').isVisible(),false);
       console.log(`PASS Yahtzee moment ${viewport.width}: immediate large callout, animated dice, muted fanfare, persistent text, third-roll celebration delay, manual skip, and clean restart.`);
     }catch(e){await page.screenshot({path:`artifacts/screenshots/failure-moment-${viewport.width}.png`});throw e;}
     finally{await context.close();}
@@ -303,6 +311,8 @@ try{
       assert.ok(await page.locator('.christmas-game').evaluate(e=>e.classList.contains('has-bonus')),'every bonus must light the frame');
       const lightAnimations=await page.locator('.holiday-bulb').first().evaluate(e=>e.getAnimations().length);
       assert.ok(spec.motion==='reduce'?lightAnimations===0:lightAnimations>0,'bonus lights must animate with sound off and stay steady for reduced motion');
+      assert.ok(await page.locator('.dice-festival').isVisible(),'every bonus should light up the dice marquee');
+      assert.equal(await page.locator('.holiday-show').count(),spec.motion==='reduce'?0:1,'bonuses should launch a snow-and-star show while respecting reduced motion');
       const isYahtzeeAward=spec.name!=='upper';
       assert.equal(await page.locator('.is-yahtzee').count(),isYahtzeeAward?1:0,'only Yahtzee awards get the big dice celebration');
       if(isYahtzeeAward)assert.ok(await page.locator('.yahtzee-title').isVisible());

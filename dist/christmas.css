@@ -47,3 +47,49 @@ dialog,.scorecard,.score-footer{background:#fff8e9;color:#253d2e}.score-dialog{b
 @media(max-width:740px){.intro h1{font-size:27px}.holiday-garland{height:24px;margin-bottom:6px}.edition-label{font-size:9px;letter-spacing:.8px}.edition-label>span:last-child{font-size:7px}.holiday-bulb{width:8px;height:10px}}
 @media(max-width:380px){.intro h1{font-size:24px}.holiday-garland{height:22px}.edition-label{font-size:8px;letter-spacing:.6px}.edition-label>span:last-child{font-size:7px;letter-spacing:.5px}}
 @media(prefers-reduced-motion:reduce){.christmas-game:is(.is-yahtzee,.has-bonus) .holiday-bulb{animation:none!important;filter:none;transform:none;box-shadow:0 0 10px var(--bulb-color)}}
+
+/* Christmas details throughout the game, with an unmistakable in-place win show. */
+.site-header,main{position:relative;z-index:1}
+.holiday-ambience{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.holiday-ambience:before,.holiday-ambience:after{content:'';position:absolute;inset:-100% 0 0;pointer-events:none;background-image:radial-gradient(circle,#fff6df70 0 1.4px,transparent 2px),radial-gradient(circle,#fff6df40 0 1px,transparent 1.6px);background-size:137px 163px,217px 229px;background-position:16px 25px,84px 111px;animation:holiday-ambient-snow 24s linear infinite}
+.holiday-ambience:after{opacity:.5;background-size:193px 211px,307px 319px;animation-duration:34s;animation-delay:-14s}
+@keyframes holiday-ambient-snow{from{transform:translateY(-10%)}to{transform:translateY(40%)}}
+.brand-icon{background:#123b29 url('./icon.svg') center/contain no-repeat;color:transparent;transform:none;box-shadow:none;overflow:visible}
+.brand-icon:before,.brand-icon:after{display:none}
+.holiday-garland{height:32px;margin-top:-4px;margin-bottom:5px}
+.christmas-game:after{content:'';position:absolute;top:-3px;left:15px;right:15px;height:5px;background:#fff3d9;border-radius:70% 50% 45% 40%;box-shadow:0 2px 5px #091d1640;pointer-events:none}
+.holiday-bulb{width:12px;height:16px;opacity:.9;border-color:#fff5d9b0;box-shadow:inset 1px 1px 1px #fff8e9b0,0 0 10px var(--bulb-color);animation:holiday-idle-glow 3.8s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+.holiday-bulb:before{left:3px;top:-4px;width:4px;height:4px}
+@keyframes holiday-idle-glow{0%,100%{opacity:.55}50%{opacity:1}}
+.christmas-game:is(.is-yahtzee,.has-bonus) .holiday-bulb{animation:holiday-big-chase 1.5s ease-in-out 5 both;animation-delay:var(--light-delay);opacity:1}
+@keyframes holiday-big-chase{0%,100%{filter:brightness(.8);box-shadow:0 0 6px var(--bulb-color),0 0 12px var(--bulb-color)}50%{filter:brightness(1.35);box-shadow:0 0 12px var(--bulb-color),0 0 28px var(--bulb-color),0 0 42px color-mix(in srgb,var(--bulb-color) 65%,transparent)}}
+.holiday-button-star{color:#f4d38a;font-size:16px;margin-right:5px;text-shadow:0 0 8px #ebc87166}
+.holiday-gift{font-size:21px!important;line-height:1}
+.choose-score-button{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 18'%3E%3Cpath d='M15 12Q1 15 2 2Q13 0 15 12M17 12Q16 0 30 2Q31 15 17 12' fill='%2329583a'/%3E%3Cg fill='%23b5263f'%3E%3Ccircle cx='13' cy='13' r='3'/%3E%3Ccircle cx='19' cy='13' r='3'/%3E%3Ccircle cx='16' cy='9' r='3'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-size:19px 11px;background-position:right 5px bottom 3px}
+.roll-progress i{position:relative}.roll-progress i:before{content:'';position:absolute;width:8px;height:4px;top:-4px;left:calc(50% - 4px);border:1px solid #e7c782;border-radius:2px 2px 0 0;background:#b89758}
+.roll-progress i.current{background:#a8243b;border-color:#f3d18b;color:#fff6df;box-shadow:0 0 0 2px #e4c07c35}
+.stats{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 3v54M7 16l46 28M7 44l46-28M22 9l8 8 8-8M22 51l8-8 8 8M9 24l11-3-1-11M51 36l-11 3 1 11M9 36l11 3-1 11M51 24l-11-3 1-11' fill='none' stroke='%23234834' stroke-opacity='.06' stroke-width='3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:64px;background-position:97% 50%}
+.christmas-game .dice{position:relative;isolation:isolate}
+.dice-festival{display:none;position:absolute;inset:-11px -3px -3px;z-index:-1;border:1px solid #f2cf82;border-radius:12px;background:#071f1466;pointer-events:none}
+.christmas-game:is(.is-yahtzee,.has-bonus) .dice-festival{display:block}
+.marquee-bulb{position:absolute;width:12px;height:12px;border:1px solid #fff4d3;border-radius:50%;background:var(--bulb-color);box-shadow:0 0 9px var(--bulb-color);transform:translate(-50%,-50%);animation:holiday-marquee 1.2s ease-in-out 6 both;animation-delay:var(--light-delay);pointer-events:none}
+@keyframes holiday-marquee{0%,100%{opacity:.6;box-shadow:0 0 4px var(--bulb-color)}45%{opacity:1;box-shadow:0 0 10px var(--bulb-color),0 0 22px var(--bulb-color)}}
+.christmas-game .die:before{content:'';position:absolute;top:-2px;left:5px;right:5px;height:3px;background:#fff6e7;border-radius:70% 50% 45% 35%;pointer-events:none}
+.holiday-win-scene{display:block;width:190px;height:52px;background:url('./holiday-sleigh.svg') center/contain no-repeat;pointer-events:none;animation:holiday-sleigh-swoop 2.5s cubic-bezier(.18,.7,.25,1) both}
+.yahtzee-callout{min-height:135px;gap:5px;padding:5px 0}
+.yahtzee-callout .yahtzee-title{font-size:clamp(40px,12vw,58px);font-weight:800;letter-spacing:1px;color:#fff3cf;text-shadow:2px 2px 0 #a12037,-1px -1px 0 #ae2c3e,0 0 22px #f0cb82bb}
+.yahtzee-subtitle{color:#fff0bc;font-size:13px;font-weight:750;letter-spacing:1px}
+@keyframes holiday-sleigh-swoop{0%{transform:translateX(-50px) translateY(7px) rotate(-8deg);opacity:0}30%{opacity:1}70%{transform:translateX(8px) translateY(-3px) rotate(3deg)}100%{transform:translateX(0) translateY(0) rotate(0);opacity:1}}
+.scorecard-top{position:relative}
+.scorecard-top:before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(45deg,#b5263f 0 8px,#fff6e5 8px 16px);pointer-events:none;z-index:3}
+.score-dialog .section-heading>span:first-child:before{content:'';display:inline-block;width:10px;height:13px;margin-right:5px;vertical-align:-2px;background:linear-gradient(#be9a4c,#be9a4c) center bottom/2px 4px no-repeat;clip-path:polygon(50% 0,82% 35%,68% 35%,95% 75%,58% 75%,58% 100%,42% 100%,42% 75%,5% 75%,32% 35%,18% 35%);background-color:#335f3e}
+.score-action #confirm-score{border:1px solid #d7b76b;box-shadow:inset 0 -3px 0 #d7b76b40}
+/* These effects occupy no layout space and never intercept a tap. */
+.holiday-show{position:fixed;inset:0;overflow:hidden;z-index:30;pointer-events:none}
+.holiday-spark{position:absolute;left:50%;top:42%;width:16px;height:16px;background:var(--spark-color);clip-path:polygon(50% 0,61% 35%,100% 38%,69% 60%,79% 100%,50% 76%,21% 100%,31% 60%,0 38%,39% 35%);opacity:0;animation:holiday-star-burst 3.3s cubic-bezier(.12,.6,.25,1) both;animation-delay:var(--spark-delay)}
+@keyframes holiday-star-burst{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}10%{opacity:1}75%{opacity:1}100%{transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) rotate(230deg) scale(.6);opacity:0}}
+.holiday-flurry{position:absolute;top:-35px;display:block;color:#fff5db;text-shadow:0 0 7px #fff3d855;opacity:0;animation:holiday-snow-fall var(--flake-time) linear both;animation-delay:var(--flake-delay)}
+@keyframes holiday-snow-fall{0%{transform:translateX(0) translateY(0) rotate(0);opacity:0}8%,80%{opacity:1}100%{transform:translateX(var(--flake-drift)) translateY(110vh) rotate(200deg);opacity:0}}
+@media(max-width:740px){.holiday-garland{height:30px}.holiday-bulb{width:11px;height:14px}.holiday-win-scene{width:175px;height:47px}.yahtzee-callout{min-height:127px}.holiday-button-star{font-size:14px;margin-right:4px}}
+@media(max-width:380px){.holiday-garland{height:27px}.holiday-bulb{width:10px;height:13px}.holiday-bulb:before{left:2px}.dice-festival{left:-1px;right:-1px}.marquee-bulb{width:10px;height:10px}.holiday-win-scene{width:160px;height:43px}.yahtzee-callout{min-height:120px}.yahtzee-callout .yahtzee-title{font-size:40px;letter-spacing:0}.yahtzee-subtitle{font-size:11px;letter-spacing:.5px}.holiday-button-star{font-size:12px;margin-right:3px}}
+@media(prefers-reduced-motion:reduce){.holiday-ambience:before,.holiday-ambience:after{animation:none!important;transform:none}.holiday-show{display:none}.holiday-bulb{animation:none!important;opacity:.9}.christmas-game:is(.is-yahtzee,.has-bonus) .holiday-bulb,.marquee-bulb{animation:none!important;filter:none;opacity:1;box-shadow:0 0 15px var(--bulb-color)}}
