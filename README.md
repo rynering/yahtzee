@@ -8,6 +8,8 @@ Five matching dice trigger a large in-place Yahtzee callout, a gold burst, stagg
 
 Normal rolls reserve space for status messages and held labels, so clearing a message or changing a hint does not move the frame or Christmas lights.
 
+The Christmas scorecard uses a light-trimmed evergreen heading, cranberry section ribbons, ornament-style available scores, gift-tag cards, a striped bonus meter and a gold-on-green total. Used categories stay muted and explicitly labeled; the dice, filters and confirmation controls remain pinned.
+
 ## Deploy with GitHub Pages
 
 1. Create a GitHub repository, with `main` as the default branch, and upload this project's contents. Include the hidden `.github` directory. A public repository can use GitHub Pages on GitHub Free; private repository Pages availability depends on your plan. The published game will be accessible to anyone with the URL.

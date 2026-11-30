@@ -70,6 +70,10 @@ try{
       assert.deepEqual(await page.locator('.score-die-number').allTextContents(),['2','3','4','5','6']);
       await checkDiceAppearance(page,'.score-mini-die');
       assert.equal(await page.locator('.score-row').count(),10,'remaining filter must hide all used categories');
+      assert.ok(await page.locator('.scorecard-bulb').count()>=20,'the scorecard needs its own festive lights');
+      for(const selector of ['.scorecard-lights','.scorecard-footer-lights'])assert.equal(await page.locator(selector).evaluate(e=>getComputedStyle(e).pointerEvents),'none','scorecard decorations must not intercept taps');
+      const headerClear=await page.evaluate(()=>document.querySelector('.scorecard-lights .scorecard-bulb').getBoundingClientRect().bottom<=document.querySelector('#score-dialog-title').getBoundingClientRect().top+1);
+      assert.ok(headerClear,'header lights must stay clear of the scorecard title');
       assert.equal(await page.locator('.state-used').count(),0);
       const metrics=await page.evaluate(()=>({
         width:innerWidth,pageWidth:document.documentElement.scrollWidth,
@@ -102,10 +106,12 @@ try{
       assert.equal(await page.locator('.score-row').count(),13);
       assert.equal(await page.locator('.state-used').count(),3);
       assert.equal(await page.locator('.state-open').count(),10);
-      await checkContrast(page,[['.state-open .row-title','.state-open'],['.state-open .category-status','.state-open'],['.state-used .row-title','.state-used'],['.state-used .category-status','.state-used'],['.state-used .score-value','.state-used'],['.score-mini-die .pip.visible','.score-mini-die','backgroundColor']]);
+      await checkContrast(page,[['.state-open .row-title','.state-open'],['.state-open .category-status','.state-open'],['.state-used .row-title','.state-used'],['.state-used .category-status','.state-used'],['.state-used .score-value','.state-used'],['.score-mini-die .pip.visible','.score-mini-die','backgroundColor'],['.state-open .score-value','.state-open .score-value','color','::before'],['.state-open .points-label','.state-open'],['#score-dialog-title','.scorecard-heading'],['#total-score','.scorecard-total'],['#filled-count','.scorecard-total'],['.section-heading','.section-heading']]);
       await page.screenshot({path:`artifacts/screenshots/scorecard-${viewport.width}.png`});
       await page.locator('[data-category="full"]').click();
       assert.match(await page.locator('#confirm-score').innerText(),/Take a zero/);
+      await checkContrast(page,[['.selected .row-title','.selected'],['.selected .category-status','.selected'],['.selected .points-label','.selected'],['.selected .score-value','.selected .score-value','color','::before']]);
+      assert.ok(await page.locator('#confirm-score').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.scorecard-footer-lights').getBoundingClientRect().top+1),'footer lights must not cover confirmation controls');
       await page.locator('#close-score').click();
       await page.getByRole('button',{name:'Choose score',exact:true}).click();
       await page.locator('[data-category="chance"]').click();
@@ -407,10 +413,10 @@ async function checkContrast(page,pairs){
       const rgb=channels.slice(0,3).map((v,i)=>(v*alpha+base[i]*(1-alpha))/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
       return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
     };
-    return pairs.map(([text,surface,property='color'])=>{
+    return pairs.map(([text,surface,property='color',backgroundPseudo=null])=>{
       const foreground=getComputedStyle(document.querySelector(text))[property];
       // Use the lowest contrast across all background stops for either text polarity.
-      const style=getComputedStyle(document.querySelector(surface));
+      const style=backgroundPseudo?getComputedStyle(document.querySelector(surface),backgroundPseudo):getComputedStyle(document.querySelector(surface));
       const stops=style.backgroundImage.match(/rgba?\([^)]+\)/g);
       const a=luminance(foreground);
       const ratios=(stops||[style.backgroundColor]).map(background=>{

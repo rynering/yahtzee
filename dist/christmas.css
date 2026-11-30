@@ -93,3 +93,53 @@ dialog,.scorecard,.score-footer{background:#fff8e9;color:#253d2e}.score-dialog{b
 @media(max-width:740px){.holiday-garland{height:30px}.holiday-bulb{width:11px;height:14px}.holiday-win-scene{width:175px;height:47px}.yahtzee-callout{min-height:127px}.holiday-button-star{font-size:14px;margin-right:4px}}
 @media(max-width:380px){.holiday-garland{height:27px}.holiday-bulb{width:10px;height:13px}.holiday-bulb:before{left:2px}.dice-festival{left:-1px;right:-1px}.marquee-bulb{width:10px;height:10px}.holiday-win-scene{width:160px;height:43px}.yahtzee-callout{min-height:120px}.yahtzee-callout .yahtzee-title{font-size:40px;letter-spacing:0}.yahtzee-subtitle{font-size:11px;letter-spacing:.5px}.holiday-button-star{font-size:12px;margin-right:3px}}
 @media(prefers-reduced-motion:reduce){.holiday-ambience:before,.holiday-ambience:after{animation:none!important;transform:none}.holiday-show{display:none}.holiday-bulb{animation:none!important;opacity:.9}.christmas-game:is(.is-yahtzee,.has-bonus) .holiday-bulb,.marquee-bulb{animation:none!important;filter:none;opacity:1;box-shadow:0 0 15px var(--bulb-color)}}
+
+/* Festive scorecard: ribbon headings, ornament scores and gift-tag categories. */
+.score-dialog{border-color:#c7a66b;box-shadow:0 0 0 4px #123e2a,0 0 0 7px #d2ba82,0 25px 80px #00000070}
+.score-dialog .scorecard-heading{position:relative;padding-top:14px;padding-bottom:6px;background:#17442e;border-bottom:1px solid #cbb175}
+.score-dialog .scorecard-heading h2{color:#fff1d2;text-shadow:0 1px 1px #082317}
+.score-dialog .scorecard-heading p{color:#e9e8d2}
+.scorecard-heading>div{position:relative;z-index:1}
+.scorecard-lights{position:absolute;top:0;left:2px;right:2px;height:12px;z-index:5;pointer-events:none;border-top:1px solid #d1b476}
+.scorecard-bulb{position:absolute;top:2px;width:7px;height:9px;border:1px solid #fff1cf80;border-radius:45% 45% 50% 50%;background:var(--bulb-color);box-shadow:0 0 6px var(--bulb-color);transform:translateX(-50%);animation:holiday-idle-glow 3.8s ease-in-out infinite;animation-delay:var(--card-light-delay);pointer-events:none}
+.scorecard-bulb:before{content:'';position:absolute;width:3px;height:2px;left:1px;top:-3px;background:#c9ad70}
+.score-close{background:#fff3d9;border-color:#cfb476;color:#86263c;box-shadow:0 2px 0 #091f1655}
+.score-close:hover{background:#f3e1bc}
+.score-roll-summary{box-shadow:inset 0 3px 9px #061d1230,inset 0 -1px 0 #b6a36a55}
+.score-filters{background:#eee2c4;border-top:1px solid #c4ac72;border-bottom-color:#c4ac72}
+.score-filters button{border-color:#b59d68;background:#fff9ea;box-shadow:0 1px 0 #d1bb8e}
+.score-filters button[aria-pressed=true]{background:#9b2941;border-color:#9b2941;box-shadow:inset 0 -3px 0 #e1bd76;color:#fff6df}
+.score-scroll{background:#fbf5e6}
+.score-dialog .section-heading{margin:6px 0 5px;padding:4px 7px;border:1px solid #d2b573;border-radius:4px;background:#94283e;color:#fff4db;font-weight:750;font-size:12px;line-height:1.2;letter-spacing:.6px;box-shadow:0 2px 0 #c5aa7725}
+.score-dialog .section-heading>span:first-child:before{background-color:#f4d590;opacity:1;width:9px;height:12px;margin-right:4px;vertical-align:-2px}
+.score-dialog .score-row{position:relative;isolation:isolate;border-radius:7px}
+.score-dialog .state-open{border-color:#7c9164;border-left-color:#a32b42;background:#fffaf0;box-shadow:0 2px 0 #c4b28720}
+.score-dialog .state-open:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:5px 5px 0 0;background:repeating-linear-gradient(45deg,#ba3a50 0 7px,#fff1db 7px 14px);pointer-events:none}
+.score-dialog .state-open:after{content:'';position:absolute;right:6px;bottom:3px;width:16px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cpath d='M16 8C0-8-2 12 16 8C34-8 34 12 16 8L7 16L15 12L16 16L17 12L25 16Z' fill='%23b02f47'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23dab56b'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.score-dialog .state-open .score-value{position:relative;isolation:isolate;color:#fff8e8;font-weight:750}
+.score-dialog .state-open .score-value:before{content:'';position:absolute;top:-3px;left:calc(50% - 16px);width:32px;height:32px;z-index:-1;border:1px solid #cfaa61;border-radius:50%;background:#9d2840;box-shadow:inset 2px 2px 0 #ed87905c,0 1px 2px #6e30302b}
+.score-dialog .state-open .score-value:after{content:'';position:absolute;top:-6px;left:calc(50% - 4px);width:8px;height:4px;border:1px solid #ad8d4a;border-radius:2px 2px 0 0;background:#dfc489}
+.score-dialog .state-open .points-label{margin-top:7px;color:#4b5d3d}
+.score-dialog .score-row.selected{background:#1c4b32;border-color:#d3b36a;box-shadow:0 0 0 2px #d3b36a}
+.score-dialog .score-row.selected .row-title,.score-dialog .score-row.selected .category-status,.score-dialog .score-row.selected .points-label{color:#fff3d8}
+.score-dialog .score-row.selected .score-value{color:#fff8e8}
+.score-dialog .state-used{background:#e2e0d6;border-color:#b6b6a2;border-left-color:#989e83;box-shadow:none}
+.score-dialog .state-used .row-title,.score-dialog .state-used .score-value,.score-dialog .state-used .category-status,.score-dialog .state-used .points-label{color:#515844}
+.score-dialog .bonus-box{border-left:4px solid #a32b42;border-color:#c5aa70;border-left-color:#a32b42;background:#f2e8cf;box-shadow:inset 0 0 0 2px #fff8e655}
+.bonus-track{height:5px;background:#dfd0aa}.bonus-track>div{background:repeating-linear-gradient(45deg,#21583a 0 8px,#d4b66d 8px 16px)}
+.score-footer{position:relative;background:#fff7e6;border-color:#af935a}
+.score-dialog .scorecard-total{background:#17442e;border-top:1px solid #c7ad70;border-bottom:1px solid #c7ad70}
+.score-dialog .scorecard-total>span:first-child,.score-dialog #filled-count{color:#fff0cd}
+.score-dialog .scorecard-total strong{color:#ffe2a0;text-shadow:0 1px 1px #071e12}
+.scorecard-footer-lights{position:absolute;left:0;right:0;bottom:0;height:8px;z-index:3;background:#143e29;pointer-events:none}
+.scorecard-footer-lights .scorecard-bulb{top:0;width:6px;height:7px}
+.score-dialog .score-back-button{background:#fff8e8;color:#31442c;border-color:#b59d68;box-shadow:inset 0 -2px 0 #c9ad7444}
+.score-action #confirm-score{background:#184b31;color:#fff5de;border-color:#ceb16b;box-shadow:inset 0 -3px 0 #d7b76b55,0 2px 0 #14321e33}
+.score-action #confirm-score:hover{background:#2a6040}
+.record-list li{position:relative;margin:7px 0;padding:12px 10px 12px 24px;background:#fff7e8;border:1px solid #c9ad74;border-left:4px solid #a52e45;border-radius:6px}
+.record-list li:before{content:'';position:absolute;left:7px;top:18px;width:9px;height:12px;border:1px solid #c7a25d;border-radius:50%;background:#a52e45;box-shadow:inset 2px 1px 0 #e99a9d66}
+.record-list strong{color:#95283e}
+@media(max-height:640px){.score-dialog .scorecard-heading{padding-top:11px;padding-bottom:3px}.score-dialog .section-heading{margin-top:5px;margin-bottom:4px;padding-top:4px;padding-bottom:4px}}
+@media(max-height:520px){.score-dialog .scorecard-heading{padding-top:10px;padding-bottom:2px}}
+@media(max-width:380px){.score-dialog .section-heading{font-size:11px;letter-spacing:.3px;padding-left:6px;padding-right:6px}.score-dialog .state-open .score-value:before{left:calc(50% - 15px);width:30px;height:30px}.scorecard-bulb{width:6px;height:8px}.scorecard-bulb:before{left:1px;width:2px}}
+@media(prefers-reduced-motion:reduce){.scorecard-bulb{animation:none!important;opacity:1}}
