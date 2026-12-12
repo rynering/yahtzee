@@ -1,11 +1,13 @@
 import {categories,freshGame,available,scoreFor,totals,commit,isYahtzee} from './engine.mjs';
+import {scoreOptions} from './preview.mjs?v=28';
 import {celebrationFor} from './celebration.mjs?v=9';
 const $=id=>document.getElementById(id),KEY='lucky-roll-v1';
 let storageOK=true,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{storageOK=false;}
 function validGame(g){return g&&Array.isArray(g.dice)&&g.dice.length===5&&g.dice.every(x=>Number.isInteger(x)&&x>=1&&x<=6)&&Array.isArray(g.held)&&g.held.length===5&&g.held.every(x=>typeof x==='boolean')&&Number.isInteger(g.rolls)&&g.rolls>=0&&g.rolls<=3&&Number.isInteger(g.extra)&&g.extra>=0&&g.scores&&categories.every(c=>g.scores[c.id]===null||(Number.isInteger(g.scores[c.id])&&g.scores[c.id]>=0&&g.scores[c.id]<=50));}
-let resumableGame=validGame(saved.game)&&(saved.game.rolls>0||categories.some(c=>saved.game.scores[c.id]!==null))?saved.game:null;
-let game=freshGame(),sound=saved.sound!==false,records=Array.isArray(saved.records)?saved.records.filter(r=>Number.isInteger(r.score)&&r.score>=0&&typeof r.date==='string').slice(0,10):[];
-let scoreFilter='remaining';
+let game=validGame(saved.game)?saved.game:freshGame();
+let pendingResume=(game.rolls>0||categories.some(c=>game.scores[c.id]!==null))&&categories.some(c=>game.scores[c.id]===null);
+let sound=saved.sound!==false,records=Array.isArray(saved.records)?saved.records.filter(r=>Number.isInteger(r.score)&&r.score>=0&&typeof r.date==='string').slice(0,10):[];
+let scoreFilter='remaining',lastPlay=null;
 let selected=null,rolling=false,scoring=false,audioContext,installPrompt=null,finishInlineCelebration=null,inlineCelebration=null,yahtzeeMoment=null;
 const yahtzeeVoices=new Set();
 let holidayShow=null,holidayShowTimer=null;
@@ -13,13 +15,13 @@ const diceFestivalMarkup='<span class="dice-festival" aria-hidden="true"><i clas
 let pendingScorecard=null;
 function cancelPendingScorecard(){clearTimeout(pendingScorecard);pendingScorecard=null;}
 const completed=()=>categories.every(c=>game.scores[c.id]!==null);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({game:resumableGame||game,sound,records}));}catch{storageOK=false;$('save-note').textContent='Saving is unavailable in this browser. Keep this tab open to continue.';}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({game,sound,records}));}catch{storageOK=false;$('save-note').textContent='Saving is unavailable in this browser. Keep this tab open to continue.';}}
 const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function dieMarkup(value){return Array.from({length:9},(_,i)=>`<span class="pip ${pips[value].includes(i)?'visible':''}"></span>`).join('');}
 function renderDice(){
   const focus=document.activeElement?.dataset?.die,unrolled=game.rolls===0&&!rolling&&!completed()&&!inlineCelebration;
   const shownDice=inlineCelebration?.dice||game.dice;
-  $('dice').innerHTML=shownDice.map((value,i)=>`<div class="die-wrap ${game.held[i]?'is-held':''}" style="--roll-delay:${i*35}ms;--rest-angle:${[-4,3,0,-3,4][i]}deg"><button class="die ${unrolled?'unrolled':''}" data-die="${i}" aria-label="${unrolled?`Die ${i+1}: not rolled yet`:`Die ${i+1}: ${value}. ${game.held[i]?'Held. Tap to release.':'Tap to hold.'}`}" aria-pressed="${game.held[i]}" ${!game.rolls||rolling||scoring||completed()?'disabled':''}>${unrolled?'<span class="unrolled-mark" aria-hidden="true">?</span>':dieMarkup(value)}</button><span class="held-tag">${game.held[i]?'HELD':''}</span></div>`).join('')+diceFestivalMarkup;
+  $('dice').innerHTML=shownDice.map((value,i)=>`<div class="die-wrap ${game.held[i]?'is-held':''}" style="--roll-delay:${i*35}ms;--rest-angle:${[-4,3,0,-3,4][i]}deg"><button class="die ${unrolled?'unrolled':''}" data-die="${i}" aria-label="${unrolled?`Die ${i+1}: not rolled yet`:`Die ${i+1}: ${value}. ${game.held[i]?'Held. Tap to release.':'Tap to hold.'}`}" aria-pressed="${game.held[i]}" ${pendingResume||!game.rolls||rolling||scoring||completed()?'disabled':''}>${unrolled?`<svg aria-hidden="true" class="unrolled-mark" viewBox="0 0 32 32"><use href="#festive-${i}"/></svg>`:dieMarkup(value)}</button><span class="held-tag">${game.held[i]?'HELD':''}</span></div>`).join('')+diceFestivalMarkup;
   if(focus!==undefined)$('dice').querySelector(`[data-die="${focus}"]`)?.focus({preventScroll:true});
 }
 function renderRows(){
@@ -40,35 +42,85 @@ function renderRows(){
   for(const filter of ['remaining','used','all'])$('score-filter-'+filter).setAttribute('aria-pressed',String(scoreFilter===filter));
 }
 
+function jokerHint(){
+  if(!game.rolls||!isYahtzee(game.dice)||game.scores.yahtzee===null||scoreFilter==='used')return '';
+  const matching=categories[game.dice[0]-1];
+  if(game.scores[matching.id]===null)return `Joker rule · Choose ${matching.name}.`;
+  return categories.slice(6).some(c=>game.scores[c.id]===null)
+    ?'Joker rule · Choose a lower category.'
+    :'Joker rule · Take a zero in an upper category.';
+}
+
+function renderTurn(t, done){
+  if(pendingResume){
+    $('roll-status-label').textContent='Saved game';
+    $('roll-status-detail').textContent=game.rolls?`Roll ${game.rolls} of 3 · Your dice are saved.`:'Ready for the next round.';
+    $('hold-hint').textContent='Resume to pick up where you left off';
+  }
+  $('meter-fill').style.width=$('bonus-fill').style.width;
+  $('upper-progress').textContent=`${t.bonus?'✓ ':''}${t.upper} / 63`;
+  const options=rolling||pendingResume?[]:scoreOptions(game);
+  const best=options[0];
+  const showBest=best?.gain>0;
+  $('quick-score').hidden=!showBest;
+  $('roll-status-detail').hidden=showBest;
+  if(showBest){
+    $('quick-score').dataset.preview=best.id;
+    $('quick-name').textContent=best.name;
+    $('quick-gain').textContent='+'+best.gain;
+    $('quick-score').setAttribute('aria-label',`Highest now. Preview ${best.name} for ${best.gain} points`);
+  }else if(best){
+    $('roll-status-detail').textContent=game.rolls===3?'Choose a category to take a zero.':'No points yet. Roll again or take a zero.';
+  }
+  $('last-play').hidden=!lastPlay;
+  document.querySelector('.tabletop-bottom').hidden=!!lastPlay;
+  if(lastPlay)$('last-score').textContent=`${lastPlay.name} · +${t.total-totals(lastPlay.game).total}`;
+  const choice=options.find(c=>c.id===selected);
+  $('projected').hidden=!choice;
+  $('projected').textContent=choice?`→ ${choice.total}`:'';
+  if(choice){
+    $('filled-count').textContent=`+${choice.gain} this turn`;
+    const {points,upperBonus,extra,name,total}=choice;
+    const breakdown=[`${points} pts`,upperBonus&&'+35 upper bonus',extra&&'+100 Yahtzee'].filter(Boolean).join(' ');
+    const description=upperBonus||extra?breakdown:categories.find(c=>c.id===selected).hint;
+    $('score-action').innerHTML=`<p class="selected-description" id="score-detail">${description}<span class="sr-only">. New total ${total}.</span></p><button id="confirm-score" aria-describedby="score-detail">${points===0?'Take a zero':`Score ${points} point${points===1?'':'s'}`} in ${name}</button>`;
+  }else{
+    const hint=done?'Your completed scorecard.':!game.rolls?'Roll the dice to begin.':scoreFilter==='used'?'These scores are locked.':'Choose a category to preview your new total.';
+    const back='<button id="back-to-dice" class="score-back-button">Back to dice</button>';
+    const actions=showBest&&scoreFilter!=='used'
+      ?`<div class="score-shortcuts">${back}<button id="card-preview" data-preview="${best.id}"><span>Highest now</span>${best.name} <b>+${best.gain}</b> ›</button></div>`
+      :back;
+    $('score-action').innerHTML=`<p>${hint}</p>${actions}`;
+  }
+}
+
 function render(){
   const t=totals(game),filled=categories.filter(c=>game.scores[c.id]!==null).length,done=completed();
-  $('resume-banner').hidden=!resumableGame;
   $('new-game').disabled=rolling||scoring;
   $('current-score').textContent=inlineCelebration?.displayTotal??t.total;$('total-score').textContent=inlineCelebration?.displayTotal??t.total;$('best-score').textContent=records.length?Math.max(...records.map(r=>r.score)):'—';$('round').textContent=Math.min(filled+1,13);$('filled-count').textContent=`${filled} of 13 filled`;
   $('bonus-count').textContent=`${t.upper} / 63`;$('bonus-fill').style.width=`${Math.min(t.upper/63*100,100)}%`;$('bonus-text').textContent=t.bonus?'Bonus earned: +35 points':`${Math.max(63-t.upper,0)} points to the +35 bonus`;
   $('extra-bonus').hidden=!game.extra;$('extra-bonus').textContent=`✧ Extra Yahtzee bonus +${game.extra}`;
   const displayedRoll=game.rolls+(rolling?1:0);
-  $('roll-counter').textContent=done?'ALL 13 ROUNDS COMPLETE':displayedRoll?`ROLL ${displayedRoll} OF 3`:'YOUR FIRST ROLL AWAITS';
   $('roll-status-label').textContent=done?'Game complete':displayedRoll?`Roll ${displayedRoll} of 3`:'Ready to roll';
   $('roll-status-detail').textContent=done?'All 13 rounds scored':rolling?'Dice in motion…':!game.rolls?'3 rolls available this turn':game.rolls===3?'No rolls left — choose your score':`${3-game.rolls} roll${game.rolls===1?'s':''} left — hold dice or score now`;
   const needed=categories.filter(c=>game.scores[c.id]===null);
   $('needed-count').textContent=`${needed.length} left`;
   $('needed-list').innerHTML=needed.length===13?'<li>All 13 categories are open.</li>':needed.length?needed.map(c=>`<li data-needed="${c.id}">${c.name}</li>`).join(''):'<li>All categories filled. Nicely played!</li>';
-  $('hold-hint').textContent=done?`Final score: ${t.total} points`:rolling?'Let the dice decide…':!game.rolls?'Roll the dice to get started':game.rolls===3?'No rolls left — choose your score':`${game.held.filter(Boolean).length} held · Tap dice to hold or release`;
-  $('roll-label').textContent=done?'Play again':rolling?'Rolling…':game.rolls===3?'Rolls used':game.rolls?'Roll again':'Roll dice';$('roll').disabled=rolling||scoring||(!done&&(game.rolls>=3||(game.rolls>0&&game.held.every(Boolean))));
-  $('choose-score').disabled=rolling||scoring||(!game.rolls&&!done);
+  $('hold-hint').textContent=done?`Final score: ${t.total} points`:rolling?'Let the dice decide…':!game.rolls?'After rolling, tap dice to hold them':game.rolls===3?'No rolls left — choose your score':`${game.held.filter(Boolean).length} held · Tap dice to hold or release`;
+  $('roll-label').textContent=done?'Play again':pendingResume?'Resume game':rolling?'Rolling…':game.rolls===3?'Rolls used':game.rolls?'Roll again':'Roll dice';
+  $('roll').disabled=rolling||scoring||(!pendingResume&&!done&&(game.rolls>=3||(game.rolls>0&&game.held.every(Boolean))));
+  $('choose-score').disabled=rolling||scoring||(!done&&(pendingResume||!game.rolls));
   $('choose-score').textContent=done?'View scores':'Choose score';
   $('view-scorecard').disabled=rolling||scoring;
   $('score-dialog-title').textContent=done?'Final scorecard':game.rolls?'Choose score':'Your scorecard';
-  $('score-dialog-hint').textContent=done?'All 13 rounds complete. Well played.':!game.rolls?'Roll first to start scoring.':available(game).length===1&&game.scores.yahtzee!==null&&isYahtzee(game.dice)?'Joker rule: choose the matching upper category.':scoreFilter==='used'?'These categories are already used and locked.':scoreFilter==='all'?'Available categories can be chosen. Used ones are locked.':'Choose a remaining category, then confirm.';
+  $('score-dialog-hint').textContent=done?'All 13 rounds complete. Well played.':!game.rolls?'Roll first to start scoring.':jokerHint()||(scoreFilter==='used'?'These categories are already used and locked.':scoreFilter==='all'?'Available categories can be chosen. Used ones are locked.':'Choose a remaining category, then confirm.');
   $('score-roll-number').textContent=done?'Game complete':game.rolls?`Roll ${game.rolls} of 3`:'Ready to roll';
   $('score-dice').setAttribute('aria-label',game.rolls||done?`Dice: ${game.dice.join(', ')}`:'Dice not rolled yet');
   $('score-dice').innerHTML=game.dice.map((value,i)=>`<span class="score-die-item" aria-hidden="true"><span class="score-mini-die ${game.held[i]?'mini-held':''}">${game.rolls||done?dieMarkup(value):'<span class="score-unrolled">?</span>'}</span><strong class="score-die-number">${game.rolls||done?value:'—'}</strong></span>`).join('');
   $('roll-progress').innerHTML=Array.from({length:3},(_,i)=>`<i class="${i+1===displayedRoll?'current':i<displayedRoll?'used':''}">${i+1}</i>`).join('');
   $('sound').innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/>${sound?'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>'}</svg> Sound ${sound?'on':'off'}`;$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',`Sound ${sound?'on. Turn off':'off. Turn on'}`);
   renderDice();renderRows();
-  if(selected){const c=categories.find(c=>c.id===selected),v=scoreFor(selected,game);$('score-action').innerHTML=`<p class="selected-description">${c.name} · ${c.hint}</p><button id="confirm-score">${v===0?'Take a zero':`Score ${v} point${v===1?'':'s'}`} in ${c.name}</button>`;}
-  else $('score-action').innerHTML=`<p>${done?'Your completed scorecard.':game.rolls?'Choose a category above to see your score.':'Roll the dice first. Your three rolls are waiting.'}</p><button id="back-to-dice" class="score-back-button">Back to dice</button>`;
+  renderTurn(t,done);
   renderInlineCelebration();
   if(!storageOK)$('save-note').textContent='Saving is unavailable in this browser. Keep this tab open to continue.';
 }
@@ -77,9 +129,10 @@ function randomDie(){const bytes=new Uint32Array(1);let n;do{crypto.getRandomVal
 async function roll(){
   if(rolling||scoring)return;
   if(completed()){reset();return;}
+  if(pendingResume){resumeGame();return;}
   if(game.rolls>=3||(game.rolls&&game.held.every(Boolean)))return;
   clearYahtzeeMoment();finishInlineCelebration?.(true);
-  resumableGame=null;
+  lastPlay=null;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const result=game.dice.map((d,i)=>game.held[i]?d:randomDie());
   selected=null;rolling=true;$('announcement').textContent='';render();
@@ -107,29 +160,51 @@ async function roll(){
     }else openScorecard();
   }
 }
-function openScorecard(){
+function openScorecard(previewId=null){
   if(rolling||scoring)return;
+  if(pendingResume)resumeGame();
   clearHolidayShow();cancelPendingScorecard();
   finishInlineCelebration?.(false);
-  selected=null;scoreFilter=completed()?'used':'remaining';render();
+  selected=previewId;scoreFilter=completed()?'used':'remaining';render();
   if(!$('score-dialog').open)$('score-dialog').showModal();
   document.body.classList.add('score-open');
+  $('score-scroll').scrollTop=0;
+  if(selected)focusSelection();
+}
+function focusSelection(){
+  document.querySelector('.score-row.selected').scrollIntoView({block:'nearest'});
+  $('confirm-score').focus({preventScroll:true});
 }
 function closeScorecard(){
   if($('score-dialog').open)$('score-dialog').close();
   document.body.classList.remove('score-open');
 }
 function showModal(html){clearHolidayShow();cancelPendingScorecard();$('modal-content').innerHTML=html;if(!$('modal').open)$('modal').showModal();}
-function rules(){showModal(`<div class="eyebrow">THE CLASSIC RULES</div><h2>A little refresher.</h2><ol><li><strong>Roll up to three times.</strong> Tap dice to hold or release them between rolls. You can score after any roll.</li><li><strong>Choose one category.</strong> Preview the points on your scorecard, then confirm. Each category can be used once, even if you take a zero.</li><li><strong>Play all 13 rounds.</strong> Your goal is the highest total. There’s no timer, so take your time.</li></ol><h3>How the scoring works</h3><p>Ones through Sixes: add only the matching dice. Reach 63 in the upper section to earn a 35-point bonus.</p><p>Three or Four of a kind: add all five dice if you have at least three or four matching dice. Full house: exactly three of one number and two of another for 25. Small straight: four consecutive numbers for 30. Large straight: five consecutive numbers for 40. Yahtzee: five matching dice for 50. Chance: add all five dice.</p><h3>Extra Yahtzees & the Joker rule</h3><p>Once your Yahtzee box is filled, another five of a kind must go in its matching upper box if that box is empty. Otherwise, use an open lower box: full house and straights receive their fixed scores. If all lower boxes are filled, take zero in an open upper box. Each extra Yahtzee adds 100 bonus points only if your Yahtzee box contains 50.</p><h3>Keep it close</h3><p>Your game, sound setting, and ten best completed scores are saved in this browser. They don’t sync between devices. Clearing this site’s data removes them.</p><button class="secondary-button" id="install-help">Add to your home screen ↗</button><div class="dialog-actions"><button class="primary-button" data-close>Let’s roll</button></div>`);}
+function rules(){showModal(`<div class="eyebrow">THE CLASSIC RULES</div><h2>A little refresher.</h2><ol><li><strong>Roll up to three times.</strong> Tap dice to hold or release them between rolls. You can score after any roll.</li><li><strong>Choose one category.</strong> Highest now previews the most points you can take this turn, including bonuses. You can choose any legal category instead. Confirm on the scorecard. Undo score restores your dice until you roll again, start over or leave this page. Each category can be used once, even if you take a zero.</li><li><strong>Play all 13 rounds.</strong> Your goal is the highest total. There’s no timer, so take your time.</li></ol><h3>How the scoring works</h3><p>Ones through Sixes: add only the matching dice. Reach 63 in the upper section to earn a 35-point bonus.</p><p>Three or Four of a kind: add all five dice if you have at least three or four matching dice. Full house: exactly three of one number and two of another for 25. Small straight: four consecutive numbers for 30. Large straight: five consecutive numbers for 40. Yahtzee: five matching dice for 50. Chance: add all five dice.</p><h3>Extra Yahtzees & the Joker rule</h3><p>Once your Yahtzee box is filled, another five of a kind must go in its matching upper box if that box is empty. Otherwise, use an open lower box: full house and straights receive their fixed scores. If all lower boxes are filled, take zero in an open upper box. Each extra Yahtzee adds 100 bonus points only if your Yahtzee box contains 50.</p><h3>Keep it close</h3><p>Your game, sound setting, and ten best completed scores are saved in this browser. They don’t sync between devices. Clearing this site’s data removes them.</p><button class="secondary-button" id="install-help">Add to your home screen ↗</button><div class="dialog-actions"><button class="primary-button" data-close>Let’s roll</button></div>`);}
 function history(){showModal(`<div class="eyebrow">A LITTLE FRIENDLY COMPETITION</div><h2>Your personal bests.</h2>${records.length?`<ol class="record-list">${records.map((r,i)=>`<li><span>${i===0?'♜':'#'+(i+1)} &nbsp; ${new Date(r.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><strong>${r.score}</strong></li>`).join('')}</ol>`:'<p>A clean slate, full of possibility. Finish your first game to put a score on the board.</p>'}<p>Saved on this device · Completed games only</p><div class="dialog-actions"><button class="primary-button" data-close>Back to the game</button></div>`);}
-function reset(){clearYahtzeeMoment();finishInlineCelebration?.(true);closeScorecard();resumableGame=null;game=freshGame();selected=null;persist();render();$('announcement').textContent='A new game is ready. Click Roll to take your first roll.';$('modal').close();}
+function reset(){clearYahtzeeMoment();finishInlineCelebration?.(true);closeScorecard();lastPlay=null;pendingResume=false;game=freshGame();selected=null;persist();render();$('announcement').textContent='A new game is ready. Click Roll to take your first roll.';$('modal').close();}
 function requestReset(){if(rolling||scoring)return;if(!game.rolls&&!categories.some(c=>game.scores[c.id]!==null)){reset();return;}if(completed()){reset();return;}showModal('<div class="eyebrow">A FRESH START</div><h2>Start a new game?</h2><p>Your current game will be cleared. Your personal bests will stay safe.</p><div class="dialog-actions"><button class="secondary-button" data-close>Keep playing</button><button class="primary-button" id="reset-confirm">Start new game</button></div>');}
+// commit creates a fresh game. Keep the prior turn and leaderboard until the next roll.
+function undoScore(){
+  if(!lastPlay||rolling||scoring)return;
+  clearYahtzeeMoment();
+  finishInlineCelebration?.(true);
+  const previous=lastPlay;
+  game=previous.game;
+  records=previous.records;
+  lastPlay=null;
+  persist();
+  $('announcement').textContent=`${previous.name} undone. Your dice and holds are restored.`;
+  openScorecard(previous.id);
+}
+
 function confirmScore(){
   if(!selected||rolling||scoring)return;
   clearYahtzeeMoment();finishInlineCelebration?.(true);scoring=true;
   const id=selected,name=categories.find(c=>c.id===id).name,result=commit(game,id);
   const award=celebrationFor(game,result,id);
   const previousBest=records.length?Math.max(...records.map(r=>r.score)):-1;
+  lastPlay={game,records:[...records],id,name};
   closeScorecard();game=result.game;selected=null;
   const final=totals(game).total;
   if(result.finished){
@@ -253,7 +328,7 @@ function renderYahtzeeMoment(){
   if(hint.querySelector('.yahtzee-subtitle')?.textContent!==caption){
     hint.innerHTML=`<span class="holiday-win-scene" aria-hidden="true"></span><strong class="yahtzee-title">YAHTZEE!</strong><span class="yahtzee-subtitle">${caption}</span>`;
   }
-  if(scoringRoll){$('score-dialog-title').textContent='YAHTZEE!';$('score-dialog-hint').textContent='Five matching dice! Choose your score.';}
+  if(scoringRoll){$('score-dialog-title').textContent='YAHTZEE!';$('score-dialog-hint').textContent=jokerHint()||'Five matching dice! Choose your score.';}
 }
 function yahtzeeFanfare(){
   [523,659,784,1047,784,1047,1319,1568].forEach((frequency,i)=>{
@@ -287,14 +362,29 @@ function celebrate(){
 
 function installHelp(){showModal(`<div class="eyebrow">YOUR FAVORITE GAME. ONE TAP AWAY.</div><h2>Make yourself at home.</h2><p>Open this game’s link on the phone or tablet where you want to play.</p><h3>iPhone or iPad</h3><p>Open in <strong>Safari</strong>, tap <strong>Share</strong> (the square with an arrow), choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>. You may need to tap “More” to find it.</p><h3>Android</h3><p>Open in <strong>Chrome</strong>, tap the <strong>⋮ menu</strong>, then <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p><h3>On a computer</h3><p>Chrome and Edge offer an install button in the address bar when installation is available.</p><p>After the first complete online visit, the game works offline. Play in the installed app to keep all its scores together.</p>${installPrompt?'<button class="primary-button" id="install-now">Install Lucky Roll</button>':''}<div class="dialog-actions"><button class="secondary-button" data-close>Got it</button></div>`);}
 $('roll').addEventListener('click',roll);$('new-game').addEventListener('click',requestReset);$('rules').addEventListener('click',rules);$('history').addEventListener('click',history);$('sound').addEventListener('click',()=>{finishInlineCelebration?.(false);sound=!sound;if(!sound)stopYahtzeeFanfare();persist();render();tone(660,.08);});
-$('choose-score').addEventListener('click',openScorecard);
+$('quick-score').addEventListener('click',()=>openScorecard($('quick-score').dataset.preview));
+$('undo-score').addEventListener('click',undoScore);
+$('choose-score').addEventListener('click',()=>openScorecard());
 $('score-filters').addEventListener('click',e=>{const button=e.target.closest('[data-score-filter]');if(!button)return;scoreFilter=button.dataset.scoreFilter;selected=null;render();$('score-scroll').scrollTop=0;});
-$('view-scorecard').addEventListener('click',openScorecard);
+$('view-scorecard').addEventListener('click',()=>openScorecard());
 $('close-score').addEventListener('click',closeScorecard);
 $('score-dialog').addEventListener('close',()=>document.body.classList.remove('score-open'));
-$('resume-game').addEventListener('click',()=>{if(!resumableGame||rolling)return;clearYahtzeeMoment();finishInlineCelebration?.(true);game=resumableGame;resumableGame=null;selected=null;persist();render();$('announcement').textContent=`Saved game resumed. ${completed()?'Game complete.':game.rolls?`Roll ${game.rolls} of 3, with ${3-game.rolls} rolls left.`:'Ready for the first roll of this turn.'}`;});
+function resumeGame(){
+  pendingResume=false;
+  render();
+  $('announcement').textContent=game.rolls?`Saved game resumed. Roll ${game.rolls} of 3.`:'Ready to roll.';
+  if($('roll').disabled)$('choose-score').focus({preventScroll:true});
+}
 $('dice').addEventListener('click',e=>{const b=e.target.closest('[data-die]');if(!b||rolling||!game.rolls||completed()||b.disabled)return;const i=Number(b.dataset.die);game.held[i]=!game.held[i];tone(game.held[i]?520:360,.05);persist();render();});
-document.querySelector('.scorecard').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b&&!b.disabled){selected=selected===b.dataset.category?null:b.dataset.category;render();if(selected)$('confirm-score').focus({preventScroll:true});}if(e.target.closest('#confirm-score'))confirmScore();if(e.target.closest('#back-to-dice'))closeScorecard();});
+document.querySelector('.scorecard').addEventListener('click',e=>{
+  const preview=e.target.closest('#card-preview');
+  if(preview){
+    selected=preview.dataset.preview;
+    render();
+    focusSelection();
+    return;
+  }
+  const b=e.target.closest('[data-category]');if(b&&!b.disabled){selected=selected===b.dataset.category?null:b.dataset.category;render();if(selected)$('confirm-score').focus({preventScroll:true});}if(e.target.closest('#confirm-score'))confirmScore();if(e.target.closest('#back-to-dice'))closeScorecard();});
 $('modal').addEventListener('click',async e=>{if(e.target.closest('[data-close],.close-modal'))$('modal').close();if(e.target.id==='reset-confirm')reset();if(e.target.id==='view-final-score'){$('modal').close();openScorecard();}if(e.target.id==='install-help')installHelp();if(e.target.id==='install-now'&&installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('modal').close();}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 render();persist();

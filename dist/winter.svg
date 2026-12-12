@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 960" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#081f1f"/><stop offset=".45" stop-color="#17413f"/>
+      <stop offset=".7" stop-color="#538078"/><stop offset="1" stop-color="#143936"/>
+    </linearGradient>
+    <linearGradient id="frost" x2=".35" y2="1">
+      <stop stop-color="#89ada1"/><stop offset="1" stop-color="#36665f"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#092723" stop-opacity="0"/><stop offset="1" stop-color="#061e1c"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffe8ab" stop-opacity=".65"/><stop offset="1" stop-color="#ffb34e" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star" fill="#ffdc92"><path d="M0-9Q1-1 6 0Q1 1 0 9Q-1 1-6 0Q-1-1 0-9"/></g>
+    <path id="fir" d="M0-210Q-8-173-24-151L-14-154Q-21-135-36-115L-22-119Q-31-96-48-80L-29-84Q-42-56-60-43L-36-47Q-41-31-68-13L-4-16V1H4V-16L61-12Q42-28 36-49L57-44Q40-63 32-83L45-79Q30-98 24-118L36-113Q20-136 15-155L24-151Q10-171 0-210Z"/>
+    <g id="copse">
+      <use xlink:href="#fir" transform="scale(.4)"/><use xlink:href="#fir" transform="translate(36 0) scale(.28)"/>
+      <use xlink:href="#fir" transform="translate(62 4) scale(.54)"/><use xlink:href="#fir" transform="translate(86 8) scale(.36)"/>
+      <use xlink:href="#fir" transform="translate(121 14) scale(.45)"/><use xlink:href="#fir" transform="translate(162 16) scale(.32)"/>
+    </g>
+    <g id="snowfir">
+      <use xlink:href="#fir" fill="#0b2d28"/>
+      <path fill="#2f5950" d="M0-210L-24-151L-6-161L-17-155L-36-115L-9-132L-24-119L-48-80L-18-94L-32-81L-60-43L-21-59L-39-46L-68-13L-18-32L-4-16Z"/>
+      <path fill="#a1bcac" d="M0-210L-24-151L-8-163L-14-161Z M-14-154L-36-115L-16-127L-27-124Z M-22-119L-48-80L-18-94L-37-90Z M-29-84L-60-43L-27-57L-47-53Z M-36-47L-68-13L-20-28L-54-22Z"/>
+    </g>
+    <g id="window">
+      <circle r="17" fill="url(#light)"/>
+      <path fill="#ffd17c" d="M-5-7H5V7H-5Z"/><path d="M0-7V7M-5 0H5" stroke="#8a5735" stroke-width="1.5"/>
+    </g>
+    <g id="cabin">
+      <path d="M-65 0V-50L-32-82H35L67-48V0" fill="#172f2d"/>
+      <path d="M-65 0V-48L-34-81L-3-48V0" fill="#532f2a"/>
+      <path d="M-75-44L-34-92H42L77-44H-1L-34-78L-65-44Z" fill="#578780"/>
+      <path d="M-73-45L-34-92H42L76-47L40-79H-28L-2-49L-35-77Z" fill="#d9e0c4"/>
+      <path d="M26-74V-98H40V-60Z" fill="#233931"/><path d="M23-99H43" stroke="#d9e0c4" stroke-width="5"/>
+      <use xlink:href="#window" x="-34" y="-48"/><use xlink:href="#window" x="16" y="-23"/><use xlink:href="#window" x="47" y="-23"/>
+      <path fill="#141e1c" d="M-44 0V-30H-24V0"/><circle cx="-29" cy="-14" r="1.8" fill="#ffc157"/>
+      <path d="M-71-45L-34-82L-1-45H72" fill="none" stroke="#ffc962" stroke-dasharray=".1 8" stroke-linecap="round" stroke-width="3.5"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1440V960H0Z"/>
+  <g opacity=".78">
+    <use xlink:href="#star" x="135" y="168"/><use xlink:href="#star" x="322" y="277"/>
+    <use xlink:href="#star" x="222" y="417"/><use xlink:href="#star" x="87" y="337"/>
+    <use xlink:href="#star" x="1308" y="379"/><use xlink:href="#star" x="1127" y="280"/>
+    <use xlink:href="#star" x="1188" y="436"/><use xlink:href="#star" x="1376" y="146"/>
+  </g>
+  <path fill="#426e69" d="M0 476L82 517L155 486L308 584L382 537L604 652H865L1014 546L1073 572L1225 445L1356 525L1440 468V820H0Z"/>
+  <path fill="#73978a" d="M82 517L155 486L256 551L174 510L193 533L152 501L129 513L135 503ZM1073 572L1225 445L1356 525L1266 484L1290 513L1221 460L1187 506L1195 484Z"/>
+  <path fill="#265551" d="M0 525L75 461L208 567L340 606L433 553L776 694L1031 620L1167 537L1238 570L1440 507V807H0Z"/>
+  <path fill="#537d73" d="M0 525L75 461L208 567L79 481L86 499L60 488Z"/>
+  <g fill="#1e4841">
+    <use xlink:href="#copse" transform="translate(0 578)"/><use xlink:href="#copse" transform="translate(173 601) scale(.86)"/>
+    <use xlink:href="#copse" transform="translate(315 650)"/><use xlink:href="#copse" transform="translate(1440 590) scale(-1 1)"/>
+    <use xlink:href="#copse" transform="translate(1265 630) scale(-1.1 .85)"/><use xlink:href="#copse" transform="translate(1060 656) scale(-1 1)"/>
+    <path d="M0 550Q260 579 470 657H957Q1260 570 1440 563V821H0Z"/>
+  </g>
+  <path fill="url(#frost)" d="M0 594Q229 584 450 685H965Q1368 583 1440 607V920H0Z"/>
+  <use xlink:href="#cabin" transform="translate(308 645) scale(.55)"/>
+  <use xlink:href="#cabin" transform="translate(1139 654) scale(-.62 .62)"/>
+  <path fill="url(#frost)" d="M0 689Q139 610 423 649L1002 714Q1252 621 1440 697V960H0Z"/>
+  <use xlink:href="#snowfir" transform="translate(102 688) scale(.8)"/>
+  <use xlink:href="#cabin" transform="translate(205 711) scale(1.04)"/>
+  <use xlink:href="#snowfir" transform="translate(1294 736) scale(1.3)"/>
+  <use xlink:href="#cabin" transform="translate(1215 724) scale(-.83 .83)"/>
+  <path fill="url(#frost)" d="M0 764Q230 664 456 729L948 743Q1278 695 1440 732V960H0Z"/>
+  <use xlink:href="#snowfir" transform="translate(316 784) scale(.88)"/>
+  <use xlink:href="#snowfir" transform="translate(1412 849) scale(2.2)"/>
+  <use xlink:href="#snowfir" transform="translate(1108 818) scale(1.2)"/>
+  <path fill="#24524d" d="M0 717Q145 726 451 841L956 845Q1303 732 1440 757V960H0Z"/>
+  <use xlink:href="#snowfir" transform="translate(25 842) scale(2.4)"/>
+  <use xlink:href="#snowfir" transform="translate(132 868) scale(1.24)"/>
+  <use xlink:href="#snowfir" transform="translate(1332 896) scale(1.1)"/>
+  <path fill="#0b2d28" d="M0 783Q156 811 505 960H914Q1301 806 1440 804V960H0Z"/>
+  <path fill="url(#shade)" d="M0 681H1440V960H0Z"/>
+</svg>

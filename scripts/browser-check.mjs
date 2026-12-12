@@ -5,18 +5,19 @@ import {resolve, extname, sep} from 'node:path';
 import {chromium} from 'playwright';
 import {freshGame} from '../dist/engine.mjs';
 
-const root=resolve('dist');
+const root=resolve('dist'),scope='/yahtzee/';
 const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
-    const path=resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
+    if(!url.pathname.startsWith(scope)){res.writeHead(404).end();return;}
+    const path=resolve(root,decodeURIComponent(url.pathname.slice(scope.length))||'index.html');
     if(!path.startsWith(root+sep)){res.writeHead(403).end();return;}
     const body=await readFile(path);res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'}).end(body);
   }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const origin=`http://127.0.0.1:${server.address().port}`;
+const origin=`http://127.0.0.1:${server.address().port}${scope}`;
 let browser;
 await mkdir('artifacts/screenshots',{recursive:true});
 try{
@@ -30,6 +31,12 @@ try{
     try{
       await page.goto(origin,{waitUntil:'networkidle'});
       await page.getByRole('button',{name:'Resume game',exact:true}).click();
+      assert.equal(await page.locator('#quick-gain').textContent(),'+40');
+      await page.locator('#quick-score').click();
+      assert.equal(await page.locator('.score-row.selected').getAttribute('data-category'),'large');
+      assert.equal(await page.locator('#projected').textContent(),'→ 96');
+      assert.equal(await page.locator('#current-score').textContent(),'56');
+      await page.locator('#close-score').click();
       const roundLayout=await page.locator('#round').evaluate(e=>{
         const original=e.textContent;e.textContent='13';
         const line=e.parentElement,box=line.getBoundingClientRect();
@@ -121,14 +128,27 @@ try{
       assert.equal(await page.locator('#roll-status-label').innerText(),'Ready to roll');
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game.scores.chance),20);
       assert.equal(await page.locator('#needed-count').innerText(),'9 left');
+      await page.locator('#undo-score').click();
+      assert.equal(await page.locator('#current-score').textContent(),'56');
+      assert.equal(await page.locator('#score-roll-number').textContent(),'Roll 2 of 3');
+      assert.equal(await page.locator('#projected').textContent(),'→ 76');
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game.scores.chance),null);
+      await page.locator('#confirm-score').click();
       assert.equal(await page.locator('[data-needed="chance"]').count(),0,'confirmed categories must leave the reminder');
       await page.getByRole('button',{name:'Roll dice',exact:true}).click();
       await page.waitForFunction(()=>document.querySelector('#roll-status-label').textContent==='Roll 1 of 3'&&!document.querySelector('#roll').disabled);
+      assert.ok(await page.locator('#undo-score').isHidden());
       await page.getByRole('button',{name:'Roll again',exact:true}).click();
       await page.waitForFunction(()=>document.querySelector('#roll-status-label').textContent==='Roll 2 of 3'&&!document.querySelector('#roll').disabled);
       await page.getByRole('button',{name:'Roll again',exact:true}).click();
       await page.waitForSelector('#score-dialog[open]');
       assert.equal(await page.locator('#score-roll-number').innerText(),'Roll 3 of 3');
+      if(await page.locator('#card-preview').isVisible()){
+        const previewId=await page.locator('#card-preview').getAttribute('data-preview');
+        await page.locator('#card-preview').click();
+        assert.equal(await page.locator('.score-row.selected').getAttribute('data-category'),previewId);
+        assert.ok(await page.locator('#confirm-score').isVisible());
+      }
       assert.deepEqual(errors,[]);
       console.log(`PASS ${viewport.width}×${viewport.height}: large dice/text, used and remaining categories, pinned dice, zero preview, scoring, and third-roll opening.`);
     }catch(e){await page.screenshot({path:`artifacts/screenshots/failure-${viewport.width}.png`});throw e;}
@@ -308,6 +328,11 @@ try{
       await page.getByRole('button',{name:'Resume game',exact:true}).click();
       await page.getByRole('button',{name:'Choose score',exact:true}).click();
       await page.locator(`[data-category="${spec.id}"]`).click();
+      assert.equal(await page.locator('#projected').textContent(),`→ ${spec.total}`);
+      if(spec.name==='combined'){
+        assert.match(await page.locator('#score-detail').textContent(),/30 pts \+35 upper bonus \+100 Yahtzee/);
+        assert.equal(await page.locator('#quick-gain').textContent(),'+165');
+      }
       const awardStarted=Date.now();
       await page.locator('#confirm-score').click();
       await page.waitForSelector('#score-dialog',{state:'hidden'});
@@ -371,6 +396,11 @@ try{
           assert.equal(stored.records[0].score,spec.total);
           assert.equal(await page.locator('dialog[open]').count(),0,'a final-round award remains on the current screen too');
           assert.equal(await page.locator('#needed-count').innerText(),'0 left');
+          await page.locator('#undo-score').click();
+          assert.equal(await page.locator('#best-score').textContent(),'—');
+          assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).records.length),0);
+          await page.locator('#confirm-score').click();
+          assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).records.length),1);
           await page.getByRole('button',{name:'Play again',exact:true}).click();
           assert.equal(await page.locator('#current-score').innerText(),'0');
           assert.equal(await page.locator('#score-celebration').isVisible(),false);
@@ -401,6 +431,19 @@ try{
   await page.getByRole('button',{name:'Choose score',exact:true}).click();
   await page.waitForSelector('#score-dialog[open]');
   assert.equal(await page.locator('.score-die-number').count(),5);
+  await page.locator('#close-score').click();
+  await page.locator('[data-die="0"]').click();
+  const beforeSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game);
+  await page.reload();
+  await page.locator('#new-game').click();
+  await page.getByRole('button',{name:'Keep playing'}).click();
+  await page.getByRole('button',{name:'Resume game'}).click();
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game),beforeSave);
+  assert.equal(await page.locator('[data-die="0"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#quick-score').click();
+  await page.locator('#confirm-score').click();
+  await page.locator('#undo-score').click();
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game),beforeSave);
   await offline.close();
   console.log('PASS offline: cached game loads, rolls, and opens the scorecard.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

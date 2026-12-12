@@ -10,6 +10,15 @@ Normal rolls reserve space for status messages and held labels, so clearing a me
 
 The Christmas scorecard uses a light-trimmed evergreen heading, cranberry section ribbons, ornament-style available scores, gift-tag cards, a striped bonus meter and a gold-on-green total. Used categories stay muted and explicitly labeled; the dice, filters and confirmation controls remain pinned.
 
+## Playing a turn
+
+- **Highest now** opens a preview of the largest legal gain on the current roll, including any new upper or extra Yahtzee bonus. Ties follow scorecard order. The shortcut considers only this turn. You can pick another category before confirming.
+- The meter shows progress toward the 63-point upper target. The scorecard shows the current total, projected total and any bonuses before you commit.
+- **Undo score** restores the last roll, holds, bonuses and previous leaderboard, even on the final turn. It stays available until you roll again, start over or reload the page.
+- **Resume game** brings back your saved turn without rolling. Starting over during an unfinished game requires confirmation.
+
+The unrolled dice have holiday symbols. Larger screens show a snowy village around the board. Both are local SVG artwork.
+
 ## Deploy with GitHub Pages
 
 1. Create a GitHub repository, with `main` as the default branch, and upload this project's contents. Include the hidden `.github` directory. A public repository can use GitHub Pages on GitHub Free; private repository Pages availability depends on your plan. The published game will be accessible to anyone with the URL.

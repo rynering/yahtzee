@@ -120,7 +120,7 @@ dialog,.scorecard,.score-footer{background:#fff8e9;color:#253d2e}.score-dialog{b
 .score-dialog .state-open .score-value:before{content:'';position:absolute;top:-3px;left:calc(50% - 16px);width:32px;height:32px;z-index:-1;border:1px solid #cfaa61;border-radius:50%;background:#9d2840;box-shadow:inset 2px 2px 0 #ed87905c,0 1px 2px #6e30302b}
 .score-dialog .state-open .score-value:after{content:'';position:absolute;top:-6px;left:calc(50% - 4px);width:8px;height:4px;border:1px solid #ad8d4a;border-radius:2px 2px 0 0;background:#dfc489}
 .score-dialog .state-open .points-label{margin-top:7px;color:#4b5d3d}
-.score-dialog .score-row.selected{background:#1c4b32;border-color:#d3b36a;box-shadow:0 0 0 2px #d3b36a}
+.score-dialog .score-row.selected,.score-dialog .score-row.selected:hover{background:#1c4b32;border-color:#d3b36a;box-shadow:0 0 0 2px #d3b36a}
 .score-dialog .score-row.selected .row-title,.score-dialog .score-row.selected .category-status,.score-dialog .score-row.selected .points-label{color:#fff3d8}
 .score-dialog .score-row.selected .score-value{color:#fff8e8}
 .score-dialog .state-used{background:#e2e0d6;border-color:#b6b6a2;border-left-color:#989e83;box-shadow:none}
@@ -143,3 +143,88 @@ dialog,.scorecard,.score-footer{background:#fff8e9;color:#253d2e}.score-dialog{b
 @media(max-height:520px){.score-dialog .scorecard-heading{padding-top:10px;padding-bottom:2px}}
 @media(max-width:380px){.score-dialog .section-heading{font-size:11px;letter-spacing:.3px;padding-left:6px;padding-right:6px}.score-dialog .state-open .score-value:before{left:calc(50% - 15px);width:30px;height:30px}.scorecard-bulb{width:6px;height:8px}.scorecard-bulb:before{left:1px;width:2px}}
 @media(prefers-reduced-motion:reduce){.scorecard-bulb{animation:none!important;opacity:1}}
+
+/* Keep the next action in reach as the dice change. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.upper-meter{gap:12px;height:40px;font-size:13px;font-weight:600;letter-spacing:0}
+.upper-meter b,.upper-meter strong{color:#ffe09b;font-variant-numeric:tabular-nums}
+.meter-track{flex:1;background:#082e20;border:1px solid #93ba9080;border-radius:10px;height:9px;overflow:hidden}
+#meter-fill{height:100%;background:repeating-linear-gradient(120deg,#ffe3a0 0 6px,#deb65f 6px 10px);border-radius:inherit}
+.roll-status:not(.has-award){padding:9px 10px 6px;min-height:94px}
+.roll-status:not(.has-award) #roll-status-detail{font-size:14px;margin:12px 0 0}
+#quick-score:not([hidden]){
+  width:100%;display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;
+  background:linear-gradient(#fff2cf,#f6dda3);color:#163c2b;border:1px solid #ffe5a9;
+  padding:4px 10px;border-radius:5px;box-shadow:0 2px 0 #9d763e;text-align:left
+}
+#quick-score:hover{background:#fff4da}
+#quick-score span:first-child{font-size:12px;font-weight:600}
+#quick-name{flex:1;text-align:right;font-size:15px}
+#quick-gain{color:#90203b;font-size:19px;font-variant-numeric:tabular-nums}
+#quick-score span:last-child{font-size:23px;line-height:1}
+#quick-score:focus-visible,#undo-score:focus-visible{outline:2px solid white;outline-offset:2px}
+#last-play:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 3px 0;color:#ffe6aa;font-size:15px;font-weight:600}
+.tabletop-bottom[hidden]{display:none}
+#undo-score{background:#0c3021;color:#fff3d8;border:1px solid #cfb36b;border-radius:7px;min-height:44px;padding:6px 12px;white-space:nowrap}
+#undo-score span{font-size:20px;vertical-align:middle}
+#undo-score:hover{background:#255239}
+#projected{font-weight:700}
+.score-dialog .scorecard-total:has(#projected:not([hidden])){flex-wrap:wrap;gap:4px}
+.score-dialog .scorecard-total:has(#projected:not([hidden])) strong{font-size:22px}
+.score-dialog .state-open:not(.selected) .score-value.zero::before{background:#686450;border-color:#857d66}
+@media(max-width:380px){
+  .upper-meter{gap:8px;font-size:12px}
+  #quick-score:not([hidden]){gap:5px;padding:4px 6px}
+  #quick-score span:first-child{font-size:11px}
+  #quick-name{font-size:13px}
+  #quick-gain{font-size:16px}
+  #last-play:not([hidden]){font-size:13px}
+  .roll-status:not(.has-award) #roll-status-detail{font-size:12px}
+}
+
+/* The snowy valley occupies the margins. Keep it clear of phone controls. */
+@media(min-width:760px){
+  .holiday-ambience{
+    background:radial-gradient(circle at 87% 24%,#fff5cf 0 2.25vw,#ffeeb952 2.34vw,transparent 6vw),
+      radial-gradient(circle at 87% 24%,#fadf9333,transparent 16vw),url('./winter.svg') center/100% 100% no-repeat;
+  }
+  .christmas-game{box-shadow:inset 1px 1px 0 #86a06c88,inset -2px -3px 0 #092719,0 7px 0 #061d13,0 20px 55px #01130ed9}
+}
+@media(max-height:920px),(max-width:740px){
+  .site-header{height:60px}
+  .intro{padding-top:10px;padding-bottom:14px}
+  .intro p,.intro .eyebrow{display:none}
+  .edition-label{padding-bottom:8px}
+  .stats{padding:10px 0}
+  .tray-content{padding-top:10px}
+  .needed-list{row-gap:2px;margin-top:5px}
+  .needed-section+.dice{margin-top:18px}
+  .hold-hint:not(.yahtzee-callout){margin:4px 0 10px}
+  .turn-actions{padding-top:14px}
+}
+@media(max-height:800px){
+  .edition-label{display:none}
+  .holiday-garland{height:21px}
+  .stats strong{font-size:27px}
+  .turn-actions .roll-button,.choose-score-button{min-height:51px}
+  .upper-meter{height:34px}
+}
+@media(max-width:740px){
+  .nav-button{min-width:40px;min-height:44px;justify-content:center;gap:0}
+  nav{gap:3px}
+  .save-note{font-size:11px}
+  .stats{grid-template-columns:1.1fr 1.25fr .8fr}
+  .stats>div{padding-left:9px;padding-right:7px}
+}
+
+.score-shortcuts{display:grid;grid-template-columns:1fr 1.75fr;align-items:stretch;gap:8px}
+.score-dialog .score-shortcuts button{padding:3px;font-size:14px;line-height:1.2}
+.score-dialog #card-preview{background:#f6dda3;border-color:#b7964d;color:#173c29}
+#card-preview span{display:block;font-size:11px;font-weight:500}
+#card-preview b{color:#91223a}
+.score-dialog #card-preview:hover{background:#ffedbe}
+@media(max-width:380px){.score-dialog .score-shortcuts button{font-size:13px}}
+.die .unrolled-mark{
+  width:91%;height:91%;fill:none;stroke:#ffefce;stroke-width:2.25;stroke-linejoin:round;
+  stroke-linecap:round;filter:drop-shadow(0 2px 0 #8d1a2c)
+}
