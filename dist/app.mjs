@@ -1,5 +1,6 @@
+import {tossDice,showHold,showPoints} from './motion.mjs?v=29';
 import {categories,freshGame,available,scoreFor,totals,commit,isYahtzee} from './engine.mjs';
-import {scoreOptions} from './preview.mjs?v=28';
+import {scoreOptions} from './preview.mjs?v=29';
 import {celebrationFor} from './celebration.mjs?v=9';
 const $=id=>document.getElementById(id),KEY='lucky-roll-v1';
 let storageOK=true,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{storageOK=false;}
@@ -19,6 +20,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify({game,sound,recor
 const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function dieMarkup(value){return Array.from({length:9},(_,i)=>`<span class="pip ${pips[value].includes(i)?'visible':''}"></span>`).join('');}
 function renderDice(){
+  if(rolling && $('dice').querySelector('.throw'))return;
   const focus=document.activeElement?.dataset?.die,unrolled=game.rolls===0&&!rolling&&!completed()&&!inlineCelebration;
   const shownDice=inlineCelebration?.dice||game.dice;
   $('dice').innerHTML=shownDice.map((value,i)=>`<div class="die-wrap ${game.held[i]?'is-held':''}" style="--roll-delay:${i*35}ms;--rest-angle:${[-4,3,0,-3,4][i]}deg"><button class="die ${unrolled?'unrolled':''}" data-die="${i}" aria-label="${unrolled?`Die ${i+1}: not rolled yet`:`Die ${i+1}: ${value}. ${game.held[i]?'Held. Tap to release.':'Tap to hold.'}`}" aria-pressed="${game.held[i]}" ${pendingResume||!game.rolls||rolling||scoring||completed()?'disabled':''}>${unrolled?`<svg aria-hidden="true" class="unrolled-mark" viewBox="0 0 32 32"><use href="#festive-${i}"/></svg>`:dieMarkup(value)}</button><span class="held-tag">${game.held[i]?'HELD':''}</span></div>`).join('')+diceFestivalMarkup;
@@ -133,19 +135,14 @@ async function roll(){
   if(game.rolls>=3||(game.rolls&&game.held.every(Boolean)))return;
   clearYahtzeeMoment();finishInlineCelebration?.(true);
   lastPlay=null;
+  $('point-chip')?.remove();
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const result=game.dice.map((d,i)=>game.held[i]?d:randomDie());
   selected=null;rolling=true;$('announcement').textContent='';render();
   $('dice').classList.add('rolling');
   for(let i=0;i<8;i++)tone(130+i*45,.045,i*.085,'triangle',.035);
-  const started=performance.now();
-  const frames=reducedMotion?null:setInterval(()=>{
-    document.querySelectorAll('.die').forEach((d,i)=>{
-      if(!game.held[i])d.innerHTML=dieMarkup(performance.now()-started>620+i*35?result[i]:randomDie());
-    });
-  },65);
+  tossDice($('dice'),game.dice,result,game.held,dieMarkup);
   await new Promise(r=>setTimeout(r,reducedMotion?150:1000));
-  if(frames!==null)clearInterval(frames);
   game.dice=result;game.rolls++;rolling=false;
   $('dice').classList.remove('rolling');persist();render();
   $('announcement').textContent=isYahtzee(game.dice)?'Yahtzee! Five matching dice. Choose a category to score.':`Roll ${game.rolls} of 3: ${game.dice.join(', ')}. ${3-game.rolls} rolls left.`;
@@ -182,13 +179,14 @@ function closeScorecard(){
 function showModal(html){clearHolidayShow();cancelPendingScorecard();$('modal-content').innerHTML=html;if(!$('modal').open)$('modal').showModal();}
 function rules(){showModal(`<div class="eyebrow">THE CLASSIC RULES</div><h2>A little refresher.</h2><ol><li><strong>Roll up to three times.</strong> Tap dice to hold or release them between rolls. You can score after any roll.</li><li><strong>Choose one category.</strong> Highest now previews the most points you can take this turn, including bonuses. You can choose any legal category instead. Confirm on the scorecard. Undo score restores your dice until you roll again, start over or leave this page. Each category can be used once, even if you take a zero.</li><li><strong>Play all 13 rounds.</strong> Your goal is the highest total. There’s no timer, so take your time.</li></ol><h3>How the scoring works</h3><p>Ones through Sixes: add only the matching dice. Reach 63 in the upper section to earn a 35-point bonus.</p><p>Three or Four of a kind: add all five dice if you have at least three or four matching dice. Full house: exactly three of one number and two of another for 25. Small straight: four consecutive numbers for 30. Large straight: five consecutive numbers for 40. Yahtzee: five matching dice for 50. Chance: add all five dice.</p><h3>Extra Yahtzees & the Joker rule</h3><p>Once your Yahtzee box is filled, another five of a kind must go in its matching upper box if that box is empty. Otherwise, use an open lower box: full house and straights receive their fixed scores. If all lower boxes are filled, take zero in an open upper box. Each extra Yahtzee adds 100 bonus points only if your Yahtzee box contains 50.</p><h3>Keep it close</h3><p>Your game, sound setting, and ten best completed scores are saved in this browser. They don’t sync between devices. Clearing this site’s data removes them.</p><button class="secondary-button" id="install-help">Add to your home screen ↗</button><div class="dialog-actions"><button class="primary-button" data-close>Let’s roll</button></div>`);}
 function history(){showModal(`<div class="eyebrow">A LITTLE FRIENDLY COMPETITION</div><h2>Your personal bests.</h2>${records.length?`<ol class="record-list">${records.map((r,i)=>`<li><span>${i===0?'♜':'#'+(i+1)} &nbsp; ${new Date(r.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><strong>${r.score}</strong></li>`).join('')}</ol>`:'<p>A clean slate, full of possibility. Finish your first game to put a score on the board.</p>'}<p>Saved on this device · Completed games only</p><div class="dialog-actions"><button class="primary-button" data-close>Back to the game</button></div>`);}
-function reset(){clearYahtzeeMoment();finishInlineCelebration?.(true);closeScorecard();lastPlay=null;pendingResume=false;game=freshGame();selected=null;persist();render();$('announcement').textContent='A new game is ready. Click Roll to take your first roll.';$('modal').close();}
+function reset(){$('point-chip')?.remove();clearYahtzeeMoment();finishInlineCelebration?.(true);closeScorecard();lastPlay=null;pendingResume=false;game=freshGame();selected=null;persist();render();$('announcement').textContent='A new game is ready. Click Roll to take your first roll.';$('modal').close();}
 function requestReset(){if(rolling||scoring)return;if(!game.rolls&&!categories.some(c=>game.scores[c.id]!==null)){reset();return;}if(completed()){reset();return;}showModal('<div class="eyebrow">A FRESH START</div><h2>Start a new game?</h2><p>Your current game will be cleared. Your personal bests will stay safe.</p><div class="dialog-actions"><button class="secondary-button" data-close>Keep playing</button><button class="primary-button" id="reset-confirm">Start new game</button></div>');}
 // commit creates a fresh game. Keep the prior turn and leaderboard until the next roll.
 function undoScore(){
   if(!lastPlay||rolling||scoring)return;
   clearYahtzeeMoment();
   finishInlineCelebration?.(true);
+  $('point-chip')?.remove();
   const previous=lastPlay;
   game=previous.game;
   records=previous.records;
@@ -213,7 +211,10 @@ function confirmScore(){
   }
   persist();scoring=false;render();
   if(award)playInlineCelebration(award);
-  else{tone(523,.12);tone(659,.16,.09);}
+  else{
+    showPoints($('current-score'),result.points);
+    tone(523,.12);tone(659,.16,.09);
+  }
   if(result.finished){
     if(!award)celebrate();
     $('announcement').textContent=`${final>previousBest?'New personal best! ':''}Game complete. ${final} points, saved on this device.`;
@@ -375,7 +376,11 @@ function resumeGame(){
   $('announcement').textContent=game.rolls?`Saved game resumed. Roll ${game.rolls} of 3.`:'Ready to roll.';
   if($('roll').disabled)$('choose-score').focus({preventScroll:true});
 }
-$('dice').addEventListener('click',e=>{const b=e.target.closest('[data-die]');if(!b||rolling||!game.rolls||completed()||b.disabled)return;const i=Number(b.dataset.die);game.held[i]=!game.held[i];tone(game.held[i]?520:360,.05);persist();render();});
+$('dice').addEventListener('click',e=>{const b=e.target.closest('[data-die]');if(!b||rolling||!game.rolls||completed()||b.disabled)return;const i=Number(b.dataset.die);game.held[i]=!game.held[i];tone(game.held[i]?520:360,.05);
+  persist();
+  render();
+  showHold($('dice').querySelector(`[data-die="${i}"]`),game.held[i]);
+});
 document.querySelector('.scorecard').addEventListener('click',e=>{
   const preview=e.target.closest('#card-preview');
   if(preview){

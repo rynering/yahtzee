@@ -31,6 +31,7 @@ try{
     try{
       await page.goto(origin,{waitUntil:'networkidle'});
       await page.getByRole('button',{name:'Resume game',exact:true}).click();
+      assert.equal(await page.locator('#express').evaluate(e=>e.getAnimations({subtree:true}).length),0);
       assert.equal(await page.locator('#quick-gain').textContent(),'+40');
       await page.locator('#quick-score').click();
       assert.equal(await page.locator('.score-row.selected').getAttribute('data-category'),'large');
@@ -166,6 +167,7 @@ try{
     const page=await context.newPage();page.setDefaultTimeout(15000);
     try{
       await page.goto(origin,{waitUntil:'networkidle'});
+      assert.ok(await page.locator('#express').evaluate(e=>e.getAnimations().length>0));
       for(let turnRoll=1;turnRoll<=2;turnRoll++){
         if(turnRoll===2)await page.locator('[data-die="0"]').click();
         await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
@@ -186,7 +188,15 @@ try{
           window.__measureRollFrame=measure;requestAnimationFrame(sample);return measure();
         });
         await page.locator('#roll').click();
+        const toss=await page.evaluate(()=>({
+          faces:document.querySelectorAll('.cube .facet').length,
+          held:document.querySelectorAll('.is-held .throw').length,
+          spins:[...document.querySelectorAll('.cube')].every(e=>e.getAnimations().length===1)
+        }));
+        assert.deepEqual(toss,{faces:turnRoll===1?30:24,held:0,spins:true});
         await page.waitForFunction(n=>document.querySelector('#roll-status-label').textContent===`Roll ${n} of 3`&&!document.querySelector('#choose-score').disabled,turnRoll);
+        assert.equal(await page.locator('.throw').count(),0);
+        assert.deepEqual(await page.locator('#dice .die').evaluateAll(dice=>dice.map(el=>el.querySelectorAll('.pip.visible').length)),turnRoll===1?[1,2,3,4,5]:[1,6,1,2,3]);
         const {samples,after}=await page.evaluate(()=>{window.__watchRollFrame=false;return {samples:window.__rollFrameSamples,after:window.__measureRollFrame()};});
         assert.ok(samples.filter(s=>s.rolling).length>=10,'check the frame during multiple animated frames');
         const changes=[...samples,after].map(sample=>Object.fromEntries(Object.keys(before).map(key=>[key,Math.abs(sample[key]-before[key])])));

@@ -228,3 +228,89 @@ dialog,.scorecard,.score-footer{background:#fff8e9;color:#253d2e}.score-dialog{b
   width:91%;height:91%;fill:none;stroke:#ffefce;stroke-width:2.25;stroke-linejoin:round;
   stroke-linecap:round;filter:drop-shadow(0 2px 0 #8d1a2c)
 }
+
+/* Polished resin, pale inset pips and a soft shadow on the felt. */
+.christmas-game .die,.score-dialog .score-mini-die,.facet{
+  background-color:#b82139;
+  background-image:radial-gradient(ellipse at 18% -5%,#ffaf852f,transparent 45%),
+    linear-gradient(145deg,#ce2e42 3%,#c52536 48%,#a8122e 96%);
+  border:1px solid #f27973;border-radius:19%;
+  box-shadow:inset 0 2px 1px #ffd4b385,inset 1px 0 2px #ffc7a380,inset -2px -3px 3px #59021673,
+    0 2px #981328,0 5px #680e20,0 8px 8px #03150f91;
+}
+.christmas-game .die:before{top:1px;left:15%;right:20%;height:2px;background:linear-gradient(90deg,#fff4d4d9,transparent)}
+.christmas-game .pip,.score-dialog .score-mini-die .pip{
+  background-color:#fff;box-shadow:0 -1px 1px #82071c,0 1px 0 #ff979a,inset 0 1px 2px #8e445b88;
+}
+.christmas-game .die[aria-pressed=true]{
+  outline:2px solid #ffe697;outline-offset:3px;
+  box-shadow:inset 0 2px 2px #ffbca7,inset -2px -3px 4px #8b0d24,0 3px #7e0e1c,0 0 16px #ffda6fa6,0 11px 8px #061813a1;
+}
+.christmas-game .is-held .held-tag{color:#ffe69d;letter-spacing:1px}
+.christmas-game .rolling .die-wrap:not(.is-held),.christmas-game .rolling .die-wrap:not(.is-held) .die{animation:none}
+.die-wrap:has(.throw) .die{opacity:0}
+.throw{display:block;position:absolute;top:0;left:0;width:100%;aspect-ratio:1;perspective:650px;pointer-events:none}
+.cast-shadow{position:absolute;inset:9% 0 -7%;background:#02150d;filter:blur(5px);border-radius:24%}
+.cube{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:center center}
+.facet{
+  display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:16%;gap:11%;
+  position:absolute;inset:0;backface-visibility:hidden;
+  box-shadow:inset 0 2px 1px #ffdfb885,inset 1px 0 3px #ffb7a393,inset -2px -4px 6px #6602198a;
+}
+.facet:before{content:'';position:absolute;inset:2%;border-radius:inherit;border-top:1px solid #ffd5c27a}
+.glint{width:11px;height:11px;position:absolute;pointer-events:none;z-index:5;background:#fff1b4;clip-path:polygon(50% 0,65% 37%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,35% 37%)}
+.glint:nth-child(even){width:8px;height:8px;background:#fff}
+.cube .core{position:absolute;inset:2%;border-radius:12%;background:#8c1527;backface-visibility:hidden}
+
+/* The village is a miniature stage above the score, including on phones. */
+.snow-village{
+  position:relative;isolation:isolate;overflow:hidden;pointer-events:none;
+  height:clamp(55px,15vw,82px);margin:-2px 0 7px;border-radius:10px 10px 5px 5px;
+  border:1px solid #c0a566;background:#163e4b url('./village.svg') center/100% 100% no-repeat;
+  box-shadow:0 2px 3px #001f16ad,inset 0 0 8px #061d2799
+}
+.village-snow,.aurora{position:absolute;inset:-100% 0 0;pointer-events:none}
+.aurora{background:radial-gradient(ellipse 28% 16% at 40% 54%,#4af5bd50,transparent),
+  radial-gradient(ellipse 13% 13% at 58% 48%,#bba2e656,transparent);animation:polar-light 8s ease-in-out alternate infinite}
+@keyframes polar-light{from{transform:translateX(-25%) skewX(-20deg)}to{transform:translateX(20%) skewX(15deg)}}
+.village-snow{
+  background-image:radial-gradient(circle,#fffdf1 0 .8px,transparent 1.4px),radial-gradient(circle,#e6faffba 0 1px,transparent 1.6px);
+  background-size:37px 43px,67px 86px;background-position:0 0,22px 14px;animation:drifting 5s linear infinite
+}
+@keyframes drifting{from{background-position:0 0,22px 14px}to{background-position:0 86px,22px 100px}}
+#express{position:absolute;width:32%;height:40%;bottom:11%;left:0;background:url('./train.svg') center/100% 100% no-repeat;animation:railway 20s linear infinite;animation-delay:-4s}
+@keyframes railway{0%{transform:translateX(-105%)}58%,100%{transform:translateX(317%)}}
+#express i{position:absolute;left:80%;top:8%;width:5%;aspect-ratio:1;border-radius:50%;background:#fffbef99;animation:puff 1.6s ease-out infinite}
+#express i:nth-child(2){animation-delay:-.53s}
+#express i:nth-child(3){animation-delay:-1.06s}
+@keyframes puff{from{opacity:.7;transform:translate(0) scale(.6)}to{opacity:0;transform:translate(-200%,-290%) scale(2.7)}}
+.stats>div:first-child{position:relative}
+#current-score{transform-origin:left center}
+#point-chip{position:absolute;right:5px;top:32%;padding:4px 6px;color:#fff0c3;font:bold 15px var(--sans);border-radius:30px;background:#196344;pointer-events:none}
+.holiday-gift svg{display:block}
+#history svg{color:#f4cf82}
+.christmas-game{background-image:linear-gradient(130deg,#195136,#0f3428 55%,#204732);border-color:#d4b36b}
+.christmas-game .tray{background:radial-gradient(ellipse at 50% 50%,#216243 0,#0d422f 65%,#062e24 100%);box-shadow:inset 0 3px 20px #001a158c}
+.christmas-game .roll-button{
+  background:#a3223c linear-gradient(#c33448,#9c1634);
+  box-shadow:inset 0 2px #ffb5aa70,inset 0 -3px 6px #700c2480,0 4px #6b1125,0 7px 6px #08180caa;
+}
+.christmas-game .roll-button:active{transform:translateY(3px);box-shadow:0 2px #6b1125}
+.christmas-game .turn-actions button{border-radius:11px}
+@media(max-width:380px){
+  #point-chip{top:-7px;right:-10px;font-size:13px}
+}
+@media(max-height:740px){.snow-village{height:48px}}
+@media(prefers-reduced-motion:reduce){
+  #express{transform:translateX(105%)}
+  #express i{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .score-dialog[open] .scorecard{animation:unfold .22s ease-out}
+  .score-row.selected .score-value{animation:pluck .28s ease-out}
+  #meter-fill{transition:width .55s ease-out}
+  .roll-button:not(:disabled):hover .holiday-gift svg{transform:rotate(22deg)}
+  .holiday-gift svg{transition:transform .2s}
+}
+@keyframes unfold{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pluck{0%{transform:scale(.8)}50%{transform:scale(1.1)}100%{transform:none}}

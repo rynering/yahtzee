@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 206 43" preserveAspectRatio="none">
+  <defs>
+    <g id="wheel"><circle r="5" fill="#122630" stroke="#e3ac56"/><circle r="2" fill="#eacab0"/></g>
+    <g id="coach">
+      <rect width="58" height="21" rx="3" y="14" fill="#ac2334"/>
+      <path d="M1 16H57" stroke="#203238" stroke-width="6" stroke-linecap="round"/>
+      <path d="M1 13H57" stroke="#fff2d5" stroke-width="3" stroke-linecap="round"/>
+      <path d="M5 24H55" stroke="#ffdf77" stroke-width="7" stroke-dasharray="7 4"/>
+      <path d="M0 31H58" stroke="#f9bc5c" stroke-width="2"/>
+      <use xlink:href="#wheel" x="10" y="37"/><use xlink:href="#wheel" x="49" y="37"/>
+    </g>
+    <radialGradient id="beam" cx="0"><stop stop-color="#fff1af"/><stop offset="1" stop-color="#ffca4d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M6 34H186" stroke="#142731" stroke-width="5"/>
+  <use xlink:href="#coach" x="3"/><use xlink:href="#coach" x="66"/>
+  <path d="M130 34V10H154V19H166V9H174V19H181V35Z" fill="#143237"/>
+  <path d="M128 10H156M163 9H177M129 31H183" stroke="#ca2b35" stroke-width="5"/>
+  <path d="M128 7H156M167 29V19M176 29V19" stroke="#e5b45f" stroke-width="2"/>
+  <path d="M134 14H146V24H134Z" fill="#ffdc7e"/>
+  <use xlink:href="#wheel" x="143" y="36" transform="translate(-43 -12) scale(1.3)"/><use xlink:href="#wheel" x="162" y="37"/><use xlink:href="#wheel" x="176" y="37"/>
+  <path d="M181 22 205 8V40L181 27Z" fill="url(#beam)"/><circle cx="181" cy="24" r="3" fill="#fff3a2"/>
+</svg>
