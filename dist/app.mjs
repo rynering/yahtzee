@@ -1,6 +1,6 @@
-import {tossDice,showHold,showPoints} from './motion.mjs?v=29';
+import {tossDice,showHold,showPoints} from './motion.mjs?v=31';
 import {categories,freshGame,available,scoreFor,totals,commit,isYahtzee} from './engine.mjs';
-import {scoreOptions} from './preview.mjs?v=29';
+import {scoreOptions} from './preview.mjs?v=31';
 import {celebrationFor} from './celebration.mjs?v=9';
 const $=id=>document.getElementById(id),KEY='lucky-roll-v1';
 let storageOK=true,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{storageOK=false;}
@@ -32,14 +32,16 @@ function renderRows(){
     const used=game.scores[c.id]!==null,possible=ready&&!used&&allowed.includes(c.id);
     const points=used?game.scores[c.id]:possible?scoreFor(c.id,game):'—';
     const state=used?'used':possible?'open':'waiting';
-    const status=used?'✓ Used':possible?'Available':ready?'Joker rule':'Not rolled yet';
-    return `<button class="score-row state-${state} ${selected===c.id?'selected':''}" data-category="${c.id}" ${!possible?'disabled':''} aria-pressed="${selected===c.id}" aria-label="${c.name}: ${used?`${points} points, already used`:possible?`${points} points available. ${c.hint}. Select to score`:status}" title="${c.hint}"><span class="row-copy"><span class="row-title">${c.name}</span><span class="category-status">${status}</span></span><span class="score-value ${used?'locked':possible?'possible':''} ${points===0?'zero':''}">${points}<span class="points-label">pts</span></span></button>`;
+    const status=ready?'Joker rule':'Not rolled yet';
+    const label=({three:'3 of a kind',four:'4 of a kind'})[c.id]||c.name;
+    return `<button class="score-row state-${state} ${selected===c.id?'selected':''}" data-category="${c.id}" ${!possible?'disabled':''} aria-pressed="${selected===c.id}" aria-label="${label}: ${used?`${points} points, already used`:possible?`${points} points available. ${c.hint}. Select to score`:status}" title="${c.hint}"><span class="row-title">${label}${used?'<span class="used-mark" aria-hidden="true"> ✓</span>':''}</span><span class="score-value ${points===0?'zero':''}">${points}</span></button>`;
   };
   const visible=c=>scoreFilter==='all'||(scoreFilter==='used'?game.scores[c.id]!==null:game.scores[c.id]===null);
   const empty=`<p class="empty-section">${scoreFilter==='used'?'No categories used here yet.':'All categories here are used.'}</p>`;
   $('upper-rows').innerHTML=categories.slice(0,6).filter(visible).map(row).join('')||empty;
   $('lower-rows').innerHTML=categories.slice(6).filter(visible).map(row).join('')||empty;
   const used=categories.filter(c=>game.scores[c.id]!==null).length;
+  $('score-filters').hidden=used===0||used===13;
   $('remaining-count').textContent=13-used;$('used-count').textContent=used;
   for(const filter of ['remaining','used','all'])$('score-filter-'+filter).setAttribute('aria-pressed',String(scoreFilter===filter));
 }
@@ -81,26 +83,24 @@ function renderTurn(t, done){
   $('projected').hidden=!choice;
   $('projected').textContent=choice?`→ ${choice.total}`:'';
   if(choice){
-    $('filled-count').textContent=`+${choice.gain} this turn`;
     const {points,upperBonus,extra,name,total}=choice;
     const breakdown=[`${points} pts`,upperBonus&&'+35 upper bonus',extra&&'+100 Yahtzee'].filter(Boolean).join(' ');
-    const description=upperBonus||extra?breakdown:categories.find(c=>c.id===selected).hint;
-    $('score-action').innerHTML=`<p class="selected-description" id="score-detail">${description}<span class="sr-only">. New total ${total}.</span></p><button id="confirm-score" aria-describedby="score-detail">${points===0?'Take a zero':`Score ${points} point${points===1?'':'s'}`} in ${name}</button>`;
+    const description=upperBonus||extra?breakdown:categories.find(c=>c.id===selected).hint.split(' · ')[0];
+    const action=points===0?'Take a zero':`Score ${points} point${points===1?'':'s'}`;
+    $('score-action').innerHTML=`<p id="score-detail">${description}<span class="sr-only">. New total ${total}.</span></p>
+      <button id="confirm-score" aria-describedby="score-detail" aria-label="${action} in ${name}">${points===0?action:'Score '+points} <span>· ${name}</span></button>`;
   }else{
-    const hint=done?'Your completed scorecard.':!game.rolls?'Roll the dice to begin.':scoreFilter==='used'?'These scores are locked.':'Choose a category to preview your new total.';
-    const back='<button id="back-to-dice" class="score-back-button">Back to dice</button>';
-    const actions=showBest&&scoreFilter!=='used'
-      ?`<div class="score-shortcuts">${back}<button id="card-preview" data-preview="${best.id}"><span>Highest now</span>${best.name} <b>+${best.gain}</b> ›</button></div>`
-      :back;
-    $('score-action').innerHTML=`<p>${hint}</p>${actions}`;
+    $('score-action').innerHTML=showBest&&scoreFilter!=='used'
+      ?`<button id="card-preview" data-preview="${best.id}"><span>Highest now</span> ${best.name} +${best.gain} ›</button>`
+      :'<button id="back-to-dice" class="score-back-button">Back to dice</button>';
   }
 }
 
 function render(){
   const t=totals(game),filled=categories.filter(c=>game.scores[c.id]!==null).length,done=completed();
   $('new-game').disabled=rolling||scoring;
-  $('current-score').textContent=inlineCelebration?.displayTotal??t.total;$('total-score').textContent=inlineCelebration?.displayTotal??t.total;$('best-score').textContent=records.length?Math.max(...records.map(r=>r.score)):'—';$('round').textContent=Math.min(filled+1,13);$('filled-count').textContent=`${filled} of 13 filled`;
-  $('bonus-count').textContent=`${t.upper} / 63`;$('bonus-fill').style.width=`${Math.min(t.upper/63*100,100)}%`;$('bonus-text').textContent=t.bonus?'Bonus earned: +35 points':`${Math.max(63-t.upper,0)} points to the +35 bonus`;
+  $('current-score').textContent=inlineCelebration?.displayTotal??t.total;$('total-score').textContent=inlineCelebration?.displayTotal??t.total;$('best-score').textContent=records.length?Math.max(...records.map(r=>r.score)):'—';$('round').textContent=Math.min(filled+1,13);
+  $('bonus-count').textContent=`${t.upper} / 63`;$('bonus-fill').style.width=`${Math.min(t.upper/63*100,100)}%`;$('bonus-text').textContent=t.bonus?'✓ +35 bonus':'+35 bonus';
   $('extra-bonus').hidden=!game.extra;$('extra-bonus').textContent=`✧ Extra Yahtzee bonus +${game.extra}`;
   const displayedRoll=game.rolls+(rolling?1:0);
   $('roll-status-label').textContent=done?'Game complete':displayedRoll?`Roll ${displayedRoll} of 3`:'Ready to roll';
@@ -115,10 +115,13 @@ function render(){
   $('choose-score').textContent=done?'View scores':'Choose score';
   $('view-scorecard').disabled=rolling||scoring;
   $('score-dialog-title').textContent=done?'Final scorecard':game.rolls?'Choose score':'Your scorecard';
-  $('score-dialog-hint').textContent=done?'All 13 rounds complete. Well played.':!game.rolls?'Roll first to start scoring.':jokerHint()||(scoreFilter==='used'?'These categories are already used and locked.':scoreFilter==='all'?'Available categories can be chosen. Used ones are locked.':'Choose a remaining category, then confirm.');
+  const rule=jokerHint();
+  $('score-dialog-hint').textContent=done?'All 13 rounds complete. Well played.':!game.rolls?'Roll first to start scoring.':rule||(scoreFilter==='used'?'These categories are already used and locked.':scoreFilter==='all'?'Available categories can be chosen. Used ones are locked.':'Choose a remaining category, then confirm.');
+  $('score-dialog-hint').classList.toggle('sr-only',!rule&&!!game.rolls&&!done);
   $('score-roll-number').textContent=done?'Game complete':game.rolls?`Roll ${game.rolls} of 3`:'Ready to roll';
+  document.querySelector('.score-roll-summary').hidden=!game.rolls||done;
   $('score-dice').setAttribute('aria-label',game.rolls||done?`Dice: ${game.dice.join(', ')}`:'Dice not rolled yet');
-  $('score-dice').innerHTML=game.dice.map((value,i)=>`<span class="score-die-item" aria-hidden="true"><span class="score-mini-die ${game.held[i]?'mini-held':''}">${game.rolls||done?dieMarkup(value):'<span class="score-unrolled">?</span>'}</span><strong class="score-die-number">${game.rolls||done?value:'—'}</strong></span>`).join('');
+  $('score-dice').innerHTML=game.dice.map((value,i)=>`<span class="score-die-item" aria-hidden="true"><span class="score-mini-die ${game.held[i]?'mini-held':''}">${game.rolls||done?dieMarkup(value):'<span class="score-unrolled">?</span>'}</span></span>`).join('');
   $('roll-progress').innerHTML=Array.from({length:3},(_,i)=>`<i class="${i+1===displayedRoll?'current':i<displayedRoll?'used':''}">${i+1}</i>`).join('');
   $('sound').innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/>${sound?'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>'}</svg> Sound ${sound?'on':'off'}`;$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',`Sound ${sound?'on. Turn off':'off. Turn on'}`);
   renderDice();renderRows();
@@ -389,7 +392,17 @@ document.querySelector('.scorecard').addEventListener('click',e=>{
     focusSelection();
     return;
   }
-  const b=e.target.closest('[data-category]');if(b&&!b.disabled){selected=selected===b.dataset.category?null:b.dataset.category;render();if(selected)$('confirm-score').focus({preventScroll:true});}if(e.target.closest('#confirm-score'))confirmScore();if(e.target.closest('#back-to-dice'))closeScorecard();});
+  const row=e.target.closest('[data-category]');
+  if(row&&!row.disabled){
+    const id=row.dataset.category;
+    selected=selected===id?null:id;
+    render();
+    if(selected)focusSelection();
+    else document.querySelector(`[data-category="${id}"]`).focus({preventScroll:true});
+  }
+  if(e.target.closest('#confirm-score'))confirmScore();
+  if(e.target.closest('#back-to-dice'))closeScorecard();
+});
 $('modal').addEventListener('click',async e=>{if(e.target.closest('[data-close],.close-modal'))$('modal').close();if(e.target.id==='reset-confirm')reset();if(e.target.id==='view-final-score'){$('modal').close();openScorecard();}if(e.target.id==='install-help')installHelp();if(e.target.id==='install-now'&&installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('modal').close();}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 render();persist();

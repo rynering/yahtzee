@@ -10,7 +10,7 @@ Five matching dice trigger a large in-place Yahtzee callout, a gold burst, stagg
 
 Normal rolls reserve space for status messages and held labels, so clearing a message or changing a hint does not move the frame or Christmas lights.
 
-The Christmas scorecard uses a light-trimmed evergreen heading, cranberry section ribbons, ornament-style available scores, gift-tag cards, a striped bonus meter and a gold-on-green total. Used categories stay muted and explicitly labeled; the dice, filters and confirmation controls remain pinned.
+The scorecard keeps the roll in a compact evergreen header. Upper and lower categories share a two-column sheet with right-aligned points. A check mark identifies used scores, including zeroes. Remaining, Used and All appear once there are both open and used categories. Select any legal row to see its rule, projected total and any bonuses before confirming. Scrolling keeps the controls in reach on small screens.
 
 ## Playing a turn
 

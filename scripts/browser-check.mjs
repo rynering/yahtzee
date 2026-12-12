@@ -22,6 +22,34 @@ let browser;
 await mkdir('artifacts/screenshots',{recursive:true});
 try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  // A third roll with a small straight, all categories still open.
+  for(const [width,height] of [[320,568],[375,667],[390,726],[393,793],[430,873]]){
+    const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+    await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+    const game={...freshGame(),dice:[4,1,2,2,3],held:[true,true,true,false,true],rolls:3};
+    await page.addInitScript(game=>localStorage.setItem('lucky-roll-v1',JSON.stringify({game,sound:false})),game);
+    await page.goto(origin);
+    await page.locator('#roll').tap();
+    await page.locator('#choose-score').tap();
+    assert.ok(await page.locator('#score-filters').isHidden());
+    await page.locator('[data-category="small"]').tap();
+    assert.equal(await page.locator('#projected').innerText(),'→ 30');
+    assert.equal(await page.locator('.score-row').count(),13);
+    assert.ok(await page.locator('.score-row').evaluateAll(rows=>{
+      const bounds=document.querySelector('#score-scroll').getBoundingClientRect();
+      return rows.every(row=>{
+        const rect=row.getBoundingClientRect();
+        return rect.height>=44&&rect.top>=bounds.top-1&&rect.bottom<=bounds.bottom+1&&row.scrollWidth<=row.clientWidth+1;
+      });
+    }),`all 13 choices should be readable at ${width}×${height}`);
+    await page.screenshot({path:`artifacts/screenshots/first-turn-${width}.png`});
+    await page.locator('#confirm-score').tap();
+    assert.equal(await page.locator('#current-score').textContent(),'30');
+    await page.locator('#undo-score').tap();
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game),game);
+    await page.close();
+    console.log(`PASS ${width}×${height}: all 13 first-turn choices, touch selection, scoring and undo.`);
+  }
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:1280,height:1000}]){
     const context=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
     await context.route('https://fonts.googleapis.com/**',route=>route.abort());
@@ -75,13 +103,11 @@ try{
       await page.locator('[data-die="0"]').click();
       await page.getByRole('button',{name:'Choose score',exact:true}).click();
       await page.waitForSelector('#score-dialog[open]');
-      assert.deepEqual(await page.locator('.score-die-number').allTextContents(),['2','3','4','5','6']);
+      assert.equal(await page.locator('#score-dice').getAttribute('aria-label'),'Dice: 2, 3, 4, 5, 6');
       await checkDiceAppearance(page,'.score-mini-die');
       assert.equal(await page.locator('.score-row').count(),10,'remaining filter must hide all used categories');
-      assert.ok(await page.locator('.scorecard-bulb').count()>=20,'the scorecard needs its own festive lights');
-      for(const selector of ['.scorecard-lights','.scorecard-footer-lights'])assert.equal(await page.locator(selector).evaluate(e=>getComputedStyle(e).pointerEvents),'none','scorecard decorations must not intercept taps');
-      const headerClear=await page.evaluate(()=>document.querySelector('.scorecard-lights .scorecard-bulb').getBoundingClientRect().bottom<=document.querySelector('#score-dialog-title').getBoundingClientRect().top+1);
-      assert.ok(headerClear,'header lights must stay clear of the scorecard title');
+      assert.equal(await page.locator('.score-die-number,.scorecard-bulb,.category-status,.points-label').count(),0);
+      assert.ok(await page.locator('.score-row,#close-score,[data-score-filter]').evaluateAll(nodes=>nodes.every(e=>e.getBoundingClientRect().height>=44)));
       assert.equal(await page.locator('.state-used').count(),0);
       const metrics=await page.evaluate(()=>({
         width:innerWidth,pageWidth:document.documentElement.scrollWidth,
@@ -94,9 +120,9 @@ try{
         dialogOverflow:document.querySelector('#score-dialog').scrollWidth>document.querySelector('#score-dialog').clientWidth+1
       }));
       assert.ok(metrics.font>=16,'category text must stay readable');
-      assert.ok(metrics.die>=46,'rolled dice must stay large');
+      assert.ok(metrics.die>=30,'compact dice must stay readable');
       assert.ok(metrics.pip>=5,'die pips must stay readable');
-      assert.ok(metrics.listHeight>=180&&metrics.fullRows>=4,'at least two rows per column must fit below the pinned dice: '+JSON.stringify(metrics));
+      assert.ok(metrics.listHeight>=180&&metrics.fullRows>=(viewport.width===320?8:10),'the score choices must fit below the pinned dice: '+JSON.stringify(metrics));
       assert.ok(metrics.pageWidth<=metrics.width&&!metrics.rowOverflow&&!metrics.dialogOverflow,JSON.stringify(metrics));
       const before=await page.locator('#score-dice').boundingBox();
       await page.locator('#score-scroll').evaluate(e=>e.scrollTop=e.scrollHeight);
@@ -108,18 +134,19 @@ try{
       assert.equal(await page.locator('.state-used').count(),3);
       assert.equal(await page.locator('.score-row:enabled').count(),0);
       const usedZero=page.locator('[data-category="ones"]');
-      assert.match(await usedZero.innerText(),/✓ Used/);
+      assert.match(await usedZero.innerText(),/✓/);
+      assert.match(await usedZero.getAttribute('aria-label'),/already used/);
       assert.match(await usedZero.locator('.score-value').innerText(),/^0/,'a scratched zero must remain visibly used');
       await page.locator('#score-filter-all').click();
       assert.equal(await page.locator('.score-row').count(),13);
       assert.equal(await page.locator('.state-used').count(),3);
       assert.equal(await page.locator('.state-open').count(),10);
-      await checkContrast(page,[['.state-open .row-title','.state-open'],['.state-open .category-status','.state-open'],['.state-used .row-title','.state-used'],['.state-used .category-status','.state-used'],['.state-used .score-value','.state-used'],['.score-mini-die .pip.visible','.score-mini-die','backgroundColor'],['.state-open .score-value','.state-open .score-value','color','::before'],['.state-open .points-label','.state-open'],['#score-dialog-title','.scorecard-heading'],['#total-score','.scorecard-total'],['#filled-count','.scorecard-total'],['.section-heading','.section-heading']]);
+      await checkContrast(page,[['.state-open .row-title','.state-open'],['.state-used .row-title','.state-used'],['.state-used .score-value','.state-used'],['.score-mini-die .pip.visible','.score-mini-die','backgroundColor'],['.state-open .score-value','.state-open'],['.state-open .score-value.zero','.state-open'],['#score-dialog-title','.scorecard-heading'],['#total-score','.scorecard-total'],['.section-heading','.section-heading']]);
       await page.screenshot({path:`artifacts/screenshots/scorecard-${viewport.width}.png`});
       await page.locator('[data-category="full"]').click();
       assert.match(await page.locator('#confirm-score').innerText(),/Take a zero/);
-      await checkContrast(page,[['.selected .row-title','.selected'],['.selected .category-status','.selected'],['.selected .points-label','.selected'],['.selected .score-value','.selected .score-value','color','::before']]);
-      assert.ok(await page.locator('#confirm-score').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.scorecard-footer-lights').getBoundingClientRect().top+1),'footer lights must not cover confirmation controls');
+      await checkContrast(page,[['.selected .row-title','.selected'],['.selected .score-value','.selected'],['#confirm-score','#confirm-score']]);
+      assert.ok(await page.locator('#confirm-score').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight&&e.offsetHeight>=44),'confirmation must stay tappable');
       await page.locator('#close-score').click();
       await page.getByRole('button',{name:'Choose score',exact:true}).click();
       await page.locator('[data-category="chance"]').click();
@@ -151,7 +178,7 @@ try{
         assert.ok(await page.locator('#confirm-score').isVisible());
       }
       assert.deepEqual(errors,[]);
-      console.log(`PASS ${viewport.width}×${viewport.height}: large dice/text, used and remaining categories, pinned dice, zero preview, scoring, and third-roll opening.`);
+      console.log(`PASS ${viewport.width}×${viewport.height}: compact dice, readable text, used and remaining categories, pinned dice, zero preview, scoring, and third-roll opening.`);
     }catch(e){await page.screenshot({path:`artifacts/screenshots/failure-${viewport.width}.png`});throw e;}
     finally{await context.close();}
   }
@@ -244,7 +271,7 @@ try{
       await page.getByRole('button',{name:'Choose score',exact:true}).click();
       assert.equal(await page.locator('#score-dialog-title').innerText(),'YAHTZEE!');
       assert.equal(await page.locator('.holiday-show').count(),0,'scoring must clear particles from in front of the scorecard');
-      assert.equal(await page.locator('.score-die-number').count(),5);
+      assert.equal(await page.locator('.score-mini-die').count(),5);
       assert.ok(await page.locator('#score-dice').evaluate(e=>e.getBoundingClientRect().bottom<innerHeight),'the winning dice must remain visible in the scorecard');
       await page.screenshot({path:`artifacts/screenshots/yahtzee-scorecard-${viewport.width}.png`});
       await page.locator('#close-score').click();
@@ -440,7 +467,7 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#choose-score').disabled);
   await page.getByRole('button',{name:'Choose score',exact:true}).click();
   await page.waitForSelector('#score-dialog[open]');
-  assert.equal(await page.locator('.score-die-number').count(),5);
+  assert.equal(await page.locator('.score-mini-die').count(),5);
   await page.locator('#close-score').click();
   await page.locator('[data-die="0"]').click();
   const beforeSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('lucky-roll-v1')).game);
