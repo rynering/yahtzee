@@ -2,39 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d241b"><meta name="description" content="Your favorite dice game, always at hand. Play classic Yahtzee with animated dice, optional sound, and personal high scores.">
+  <meta name="theme-color" content="#0c182c"><meta name="description" content="Your favorite dice game, always at hand. Play classic Yahtzee with animated dice, optional sound, and personal high scores.">
   <title>Lucky Roll — A classic, always at hand.</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="style.css?v=31"><link rel="stylesheet" href="christmas.css?v=31">
-  <link rel="stylesheet" href="scorecard.css?v=31">
+  <link rel="icon" href="icon.svg?v=32" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=32"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="style.css?v=32"><link rel="stylesheet" href="table.css?v=32">
+  <link rel="stylesheet" href="scorecard.css?v=32">
 </head>
 <body>
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <defs>
-      <g id="festive-0">
-        <path id="snow-axis" d="M16 2v28M12 5l4 4 4-4M12 27l4-4 4 4"/>
-        <use href="#snow-axis" transform="rotate(60 16 16)"/><use href="#snow-axis" transform="rotate(120 16 16)"/>
-      </g>
-      <path id="festive-1" d="M6 15v13h20V15M4 10h24v5H4zM16 10v18M16 10C1 11 6-6 16 10C26-6 31 11 16 10Z"/>
-      <path id="festive-2" d="M16 2 8 12h4l-6 7h5l-7 7h24l-7-7h5l-6-7h4ZM16 26v4"/>
-      <path id="festive-3" d="M16 3c-3 0-3 4-3 4M16 3c3 0 3 4 3 4M4 24h24c-8-6 0-17-12-17S12 18 4 24ZM12 25c0 6 8 6 8 0M12 15q0-3 2-4"/>
-      <path id="festive-4" d="m16 2 4.2 9.3 10 1-7.4 7 2 10L16 24l-8.8 5.3 2-10-7.4-7 10-1Z"/>
-    </defs>
-  </svg>
-  <div class="holiday-ambience" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Lucky Roll home"><span class="brand-icon" aria-hidden="true">⚄</span><span>lucky roll<span class="brand-period">.</span></span></a>
     <nav aria-label="Game tools"><button id="sound" class="nav-button" aria-pressed="true"></button><span class="nav-divider"></span><button id="rules" class="nav-button"><span aria-hidden="true">ⓘ</span> How to play</button><button id="history" class="nav-button"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 16v5M6 21h12"/></svg> High scores</button></nav>
   </header>
   <main>
-    <div class="intro"><div><div class="eyebrow">A LITTLE LUCK. A LITTLE CHRISTMAS MAGIC.</div><h1>Christmas Yahtzee</h1><p>Five dice. Three rolls. Your next personal best.</p></div><button id="new-game" class="new-game-control" type="button"><span class="holiday-button-star" aria-hidden="true">✦</span>New game</button></div>
+    <div class="intro"><div><div class="eyebrow">LUCKY ROLL</div><h1>Classic Yahtzee</h1><p>Five dice. Three rolls. Your next personal best.</p></div><button id="new-game" class="new-game-control" type="button"><span aria-hidden="true">＋</span> New game</button></div>
     <div class="game-layout">
-      <section class="play-column anniversary-game christmas-game" aria-label="Dice and game progress">
-        <div class="holiday-lights" aria-hidden="true"><span class="holiday-bulb" style="left:5%;top:-7px;--bulb-color:#ffe1a0;--light-delay:0ms;--idle-delay:0.00s"></span><span class="holiday-bulb" style="left:15%;top:-7px;--bulb-color:#ff7385;--light-delay:70ms;--idle-delay:-0.19s"></span><span class="holiday-bulb" style="left:25%;top:-7px;--bulb-color:#fff9e7;--light-delay:140ms;--idle-delay:-0.38s"></span><span class="holiday-bulb" style="left:35%;top:-7px;--bulb-color:#9fe4b2;--light-delay:210ms;--idle-delay:-0.57s"></span><span class="holiday-bulb" style="left:45%;top:-7px;--bulb-color:#ffe1a0;--light-delay:280ms;--idle-delay:-0.76s"></span><span class="holiday-bulb" style="left:55%;top:-7px;--bulb-color:#ff7385;--light-delay:350ms;--idle-delay:-0.95s"></span><span class="holiday-bulb" style="left:65%;top:-7px;--bulb-color:#fff9e7;--light-delay:420ms;--idle-delay:-1.14s"></span><span class="holiday-bulb" style="left:75%;top:-7px;--bulb-color:#9fe4b2;--light-delay:490ms;--idle-delay:-1.33s"></span><span class="holiday-bulb" style="left:85%;top:-7px;--bulb-color:#ffe1a0;--light-delay:560ms;--idle-delay:-1.52s"></span><span class="holiday-bulb" style="left:95%;top:-7px;--bulb-color:#ff7385;--light-delay:630ms;--idle-delay:-1.71s"></span><span class="holiday-bulb" style="right:-6px;top:12%;--bulb-color:#fff9e7;--light-delay:700ms;--idle-delay:-1.90s"></span><span class="holiday-bulb" style="right:-6px;top:21%;--bulb-color:#9fe4b2;--light-delay:770ms;--idle-delay:-2.09s"></span><span class="holiday-bulb" style="right:-6px;top:30%;--bulb-color:#ffe1a0;--light-delay:840ms;--idle-delay:-2.28s"></span><span class="holiday-bulb" style="right:-6px;top:39%;--bulb-color:#ff7385;--light-delay:910ms;--idle-delay:-2.47s"></span><span class="holiday-bulb" style="right:-6px;top:48%;--bulb-color:#fff9e7;--light-delay:980ms;--idle-delay:-2.66s"></span><span class="holiday-bulb" style="right:-6px;top:57%;--bulb-color:#9fe4b2;--light-delay:1050ms;--idle-delay:-2.85s"></span><span class="holiday-bulb" style="right:-6px;top:66%;--bulb-color:#ffe1a0;--light-delay:1120ms;--idle-delay:-3.04s"></span><span class="holiday-bulb" style="right:-6px;top:75%;--bulb-color:#ff7385;--light-delay:1190ms;--idle-delay:-3.23s"></span><span class="holiday-bulb" style="right:-6px;top:84%;--bulb-color:#fff9e7;--light-delay:1260ms;--idle-delay:-3.42s"></span><span class="holiday-bulb" style="left:95%;bottom:-7px;--bulb-color:#9fe4b2;--light-delay:1330ms;--idle-delay:-3.61s"></span><span class="holiday-bulb" style="left:85%;bottom:-7px;--bulb-color:#ffe1a0;--light-delay:0ms;--idle-delay:-3.80s"></span><span class="holiday-bulb" style="left:75%;bottom:-7px;--bulb-color:#ff7385;--light-delay:70ms;--idle-delay:-3.99s"></span><span class="holiday-bulb" style="left:65%;bottom:-7px;--bulb-color:#fff9e7;--light-delay:140ms;--idle-delay:-4.18s"></span><span class="holiday-bulb" style="left:55%;bottom:-7px;--bulb-color:#9fe4b2;--light-delay:210ms;--idle-delay:-4.37s"></span><span class="holiday-bulb" style="left:45%;bottom:-7px;--bulb-color:#ffe1a0;--light-delay:280ms;--idle-delay:-4.56s"></span><span class="holiday-bulb" style="left:35%;bottom:-7px;--bulb-color:#ff7385;--light-delay:350ms;--idle-delay:-4.75s"></span><span class="holiday-bulb" style="left:25%;bottom:-7px;--bulb-color:#fff9e7;--light-delay:420ms;--idle-delay:-4.94s"></span><span class="holiday-bulb" style="left:15%;bottom:-7px;--bulb-color:#9fe4b2;--light-delay:490ms;--idle-delay:-5.13s"></span><span class="holiday-bulb" style="left:5%;bottom:-7px;--bulb-color:#ffe1a0;--light-delay:560ms;--idle-delay:-5.32s"></span><span class="holiday-bulb" style="left:-6px;top:93%;--bulb-color:#ff7385;--light-delay:630ms;--idle-delay:-5.51s"></span><span class="holiday-bulb" style="left:-6px;top:84%;--bulb-color:#fff9e7;--light-delay:700ms;--idle-delay:-5.70s"></span><span class="holiday-bulb" style="left:-6px;top:75%;--bulb-color:#9fe4b2;--light-delay:770ms;--idle-delay:-5.89s"></span><span class="holiday-bulb" style="left:-6px;top:66%;--bulb-color:#ffe1a0;--light-delay:840ms;--idle-delay:-6.08s"></span><span class="holiday-bulb" style="left:-6px;top:57%;--bulb-color:#ff7385;--light-delay:910ms;--idle-delay:-6.27s"></span><span class="holiday-bulb" style="left:-6px;top:48%;--bulb-color:#fff9e7;--light-delay:980ms;--idle-delay:-6.46s"></span><span class="holiday-bulb" style="left:-6px;top:39%;--bulb-color:#9fe4b2;--light-delay:1050ms;--idle-delay:-6.65s"></span><span class="holiday-bulb" style="left:-6px;top:30%;--bulb-color:#ffe1a0;--light-delay:1120ms;--idle-delay:-6.84s"></span><span class="holiday-bulb" style="left:-6px;top:21%;--bulb-color:#ff7385;--light-delay:1190ms;--idle-delay:-7.03s"></span><span class="holiday-bulb" style="left:-6px;top:12%;--bulb-color:#fff9e7;--light-delay:1260ms;--idle-delay:-7.22s"></span></div>
-        <div class="snow-village" aria-hidden="true">
-          <div class="aurora"></div>
-          <div class="village-snow"></div>
-          <div id="express"><i></i><i></i><i></i></div>
-        </div>
+      <section class="play-column anniversary-game" aria-label="Dice and game progress">
         <div class="tabletop-frame"><div class="stats"><div><span class="stat-label">YOUR SCORE</span><strong id="current-score">0</strong><button id="view-scorecard" class="scorecard-link">View scorecard</button></div><div><span class="stat-label"><span class="gold" aria-hidden="true">✦</span> PERSONAL BEST</span><strong id="best-score">—</strong></div><div><span class="stat-label">ROUND</span><strong><span id="round">1</span><small> / 13</small></strong></div></div>
         <section class="tray" aria-label="Dice tray">
           <div class="tray-top upper-meter">
@@ -47,19 +28,19 @@
               <span>Highest now</span><b id="quick-name"></b><b id="quick-gain"></b><span aria-hidden="true">›</span>
             </button><div id="score-celebration" class="score-celebration" hidden aria-hidden="true"><span id="inline-award-label" class="inline-award-label">YAHTZEE!</span><strong id="inline-award-points" class="inline-award-points">+50</strong><span class="inline-award-caption">Score: <strong id="inline-award-total">0</strong></span></div></div></div>
         </section></div>
-        <div class="turn-actions"><button id="roll" class="roll-button"><span class="holiday-gift" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 32 32" fill="none"><g transform="rotate(-16 16 16)"><rect x="3" y="3" width="26" height="26" rx="6" stroke="#ffedcb" stroke-width="2.3"/><path d="M10 10h.1M22 22h.1M22 10h.1M10 22h.1M16 16h.1" stroke="#ffedcb" stroke-width="4" stroke-linecap="round"/></g></svg></span><span id="roll-label">Roll dice</span><span aria-hidden="true">↗</span></button><button id="choose-score" class="choose-score-button" disabled>Choose score</button></div>
+        <div class="turn-actions"><button id="roll" class="roll-button"><span class="roll-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 32 32" fill="none"><g transform="rotate(-16 16 16)"><rect x="3" y="3" width="26" height="26" rx="6" stroke="currentColor" stroke-width="2.3"/><path d="M10 10h.1M22 22h.1M22 10h.1M10 22h.1M16 16h.1" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g></svg></span><span id="roll-label">Roll dice</span><span aria-hidden="true">↗</span></button><button id="choose-score" class="choose-score-button" disabled>Choose score</button></div>
         <div id="last-play" hidden>
           <span id="last-score"></span>
           <button id="undo-score" type="button"><span aria-hidden="true">↶</span> Undo score</button>
         </div>
-        <div class="tabletop-bottom" aria-hidden="true"><span>5 DICE · 13 ROUNDS</span><span class="holiday-star">✦</span><span>LET IT ROLL</span></div>
+        <div class="tabletop-bottom" aria-hidden="true"><span>5 DICE · 13 ROUNDS</span><span >✦</span><span>LET IT ROLL</span></div>
         <div class="tip"><span class="tip-icon" aria-hidden="true">✧</span><div><strong id="tip-title">Make every roll count.</strong><p id="tip-text">After rolling, tap the dice you want to keep. Roll the rest, then tap Choose score to pick a category.</p></div></div>
         <div id="announcement" class="announcement" role="status" aria-live="polite"></div>
         <p class="save-note" id="save-note"><span aria-hidden="true">✓</span> Your game and personal best are saved on this device.</p>
       </section>
 
     </div>
-    <footer><span class="footer-brand">A little luck. A little Christmas magic.</span><span>Made for the love of the game. <span class="footer-die" aria-hidden="true">⚄</span></span></footer>
+    <footer><span class="footer-brand">Lucky Roll</span><span>Made for the love of the game. <span class="footer-die" aria-hidden="true">⚄</span></span></footer>
   </main>
   <dialog id="score-dialog" class="score-dialog" aria-labelledby="score-dialog-title" aria-describedby="score-dialog-hint">
     <section class="scorecard" aria-label="Scorecard">
@@ -105,7 +86,7 @@
     </section>
   </dialog>
   <dialog id="modal"><button class="close-modal" aria-label="Close dialog">✕</button><div id="modal-content"></div></dialog>
-  <script type="module" src="app.mjs?v=31"></script>
+  <script type="module" src="app.mjs?v=32"></script>
 </body></html>
 
 

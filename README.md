@@ -2,15 +2,15 @@
 
 A calm, accessible, single-player Yahtzee PWA. Five animated dice, classic scoring (including Joker rules), optional synthesized sound, a saved game, and the ten best completed scores. No account, database, or build step is needed. Upper bonuses and Yahtzees animate directly in the roll-status area, with no celebration popup or Continue button. The points remain visible until the next roll; starting a roll or new game safely settles the total.
 
-The Christmas edition features a snowy village and a miniature train above the score. Frosted bulbs twinkle around the board. Each die has six faces and follows its own arc with two smaller bounces, a moving shadow and a sparkle when it lands. The game chooses each result once, before the animation. Held dice stay put on the next roll. The scorecard slides in, and regular scores briefly appear beside your total.
+The classic navy table pairs blue resin dice with brass trim and an ivory score sheet. Each die has six faces and follows its own arc with two smaller bounces, a moving shadow and a sparkle when it lands. The game chooses each result once, before the animation. Held dice stay put on the next roll. The scorecard slides in, and regular scores briefly appear beside your total.
 
-The motion code lives in `dist/motion.mjs` and `dist/christmas.css`. The illustrated village, train and mountain backdrop are local SVGs. The reduced-motion setting keeps the scene still, skips the tumble and shows the final dice and awards directly. Decorations never intercept taps.
+The motion code lives in `dist/motion.mjs` and `dist/table.css`. Reduced motion skips the tumble and shows final dice and awards directly.
 
 Five matching dice trigger a large in-place Yahtzee callout, a gold burst, staggered dice bounces, and an optional fanfare. On a third-roll Yahtzee, the dice-screen celebration stays visible for six seconds before the scorecard opens; Choose score opens it immediately. Opening a menu, choosing a score, or starting over cancels the pending automatic opening. The scorecard carries the callout too. Confirmed Yahtzee points count up over four seconds; the callout remains until the next roll or game. Effects respect reduced motion and sound settings, and never block play.
 
-Normal rolls reserve space for status messages and held labels, so clearing a message or changing a hint does not move the frame or Christmas lights.
+Normal rolls reserve space for status messages and held labels, so clearing a message or changing a hint does not move the frame or controls.
 
-The scorecard keeps the roll in a compact evergreen header. Upper and lower categories share a two-column sheet with right-aligned points. A check mark identifies used scores, including zeroes. Remaining, Used and All appear once there are both open and used categories. Select any legal row to see its rule, projected total and any bonuses before confirming. Scrolling keeps the controls in reach on small screens.
+The scorecard keeps the roll in a compact navy header. Upper and lower categories share a two-column sheet with right-aligned points. A check mark identifies used scores, including zeroes. Remaining, Used and All appear once there are both open and used categories. Select any legal row to see its rule, projected total and any bonuses before confirming. Scrolling keeps the controls in reach on small screens.
 
 ## Playing a turn
 
@@ -19,7 +19,7 @@ The scorecard keeps the roll in a compact evergreen header. Upper and lower cate
 - **Undo score** restores the last roll, holds, bonuses and previous leaderboard, even on the final turn. It stays available until you roll again, start over or reload the page.
 - **Resume game** brings back your saved turn without rolling. Starting over during an unfinished game requires confirmation.
 
-The unrolled dice have holiday symbols. Larger screens show a snowy village around the board. Both are local SVG artwork.
+The five dice spell LUCKY before the first roll of a turn.
 
 ## Deploy with GitHub Pages
 
